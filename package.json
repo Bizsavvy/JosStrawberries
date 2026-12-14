@@ -1,0 +1,16 @@
+{
+  "name": "jos-strawberries",
+  "private": true,
+  "description": "Jos Strawberries and Greens: cold storage marketplace for smallholder farmers",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "contract:lint": "npm run lint -w packages/contract",
+    "contract:types": "npm run types -w packages/contract"
+  }
+}
