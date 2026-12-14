@@ -6,8 +6,8 @@ This repository holds the frontend, the backend and the API contract that connec
 
 ## Documents
 
-- [MVP product requirements](https://claude.ai/artifact/GYJQYxCEaMQ4xCDm3pkMNz): what the MVP does, and why.
-- [API contract](https://claude.ai/artifact/X5a1w5naKjQAEDTiXu2Wkj): the agreement between frontend and backend, in readable form.
+- [docs/prd.md](docs/prd.md): MVP product requirements. What the MVP does, and why.
+- [docs/api-contract.md](docs/api-contract.md): the agreement between frontend and backend, in readable form.
 - [packages/contract/openapi.yaml](packages/contract/openapi.yaml): the same contract in OpenAPI 3.1 format.
 
 ## Layout
@@ -18,7 +18,7 @@ This repository holds the frontend, the backend and the API contract that connec
 | `apps/api` | Backend: NestJS API, MQTT ingest, device simulator | Backend |
 | `packages/contract` | OpenAPI contract and the TypeScript types generated from it | Frontend and backend |
 | `hardware` | Device notes and MQTT test scripts | Hardware engineers |
-| `docs` | Decisions and links to the team docs | Everyone |
+| `docs` | Product requirements, API contract and decisions | Everyone |
 
 The repository uses npm workspaces. A workspace is a package inside the repository that npm installs and runs from the root.
 
@@ -36,10 +36,10 @@ Each app adds its own run commands to its README when it is set up.
 
 The contract changes only by agreement between frontend and backend:
 
-1. Propose the change in the [API contract doc](https://claude.ai/artifact/X5a1w5naKjQAEDTiXu2Wkj), as a comment or an edit.
-2. When both sides agree, change `packages/contract/openapi.yaml` in a pull request.
-3. Run `npm run contract:lint` to make sure that the file is valid.
-4. Run `npm run contract:types` to make the TypeScript types again, and commit them with the change.
+1. Open a pull request that changes [docs/api-contract.md](docs/api-contract.md) and `packages/contract/openapi.yaml` together.
+2. Run `npm run contract:lint` to make sure that `openapi.yaml` is valid.
+3. Run `npm run contract:types` to make the TypeScript types again, and commit them with the change.
+4. The other side reviews the pull request. Merge it only when both sides approve.
 
 ## Rules for working together
 
@@ -49,4 +49,4 @@ The contract changes only by agreement between frontend and backend:
 
 ## Hosting
 
-The backend runs on Render. The [API contract doc](https://claude.ai/artifact/X5a1w5naKjQAEDTiXu2Wkj) gives the Render settings for this layout, in the section "Hosting". The frontend host is not chosen yet.
+The backend runs on Render. The section "Hosting" in [docs/api-contract.md](docs/api-contract.md#hosting) gives the Render settings for this layout. The reasons and prices are in [docs/prd.md](docs/prd.md#hosting). The frontend host is not chosen yet.

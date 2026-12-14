@@ -10,6 +10,6 @@ Each device sends a reading about every 60 seconds to a hosted MQTT broker over 
 - Status topic: `sg/devices/<serial>/status`. The device publishes `online` when it connects, and sets a last will message of `offline`.
 - Each device has its own broker username and password. An admin gets them when the device is registered on the platform.
 
-The full message format is in the [API contract doc](https://claude.ai/artifact/X5a1w5naKjQAEDTiXu2Wkj), in the section "Readings and alerts". Make sure that the firmware sends exactly that format.
+The full message format is in [docs/api-contract.md](../docs/api-contract.md#mqtt-messages-hardware-to-backend), in the section "MQTT messages". Make sure that the firmware sends exactly that format.
 
 Do not commit broker passwords to this repository. It is public.

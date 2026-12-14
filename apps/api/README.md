@@ -12,7 +12,7 @@ This folder is for the NestJS backend. The backend developer owns it.
 6. Make an `.env.example` file in `apps/api` with the variables below.
 7. Write a new README here with the commands to run, test and deploy the backend.
 
-Keep the scripts `build` and `start:prod` that NestJS makes. The Render settings in the contract doc use them.
+Keep the scripts `build` and `start:prod` that NestJS makes. The Render settings in `docs/api-contract.md` (section "Hosting") use them.
 
 ## What the contract expects
 

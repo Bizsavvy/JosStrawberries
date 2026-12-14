@@ -1,8 +1,8 @@
 # packages/contract
 
-`openapi.yaml` is the API contract between the frontend and the NestJS backend, in OpenAPI 3.1 format. The readable version, with the reasons for each rule, is the doc [Jos Strawberries and Greens: API contract](https://claude.ai/artifact/X5a1w5naKjQAEDTiXu2Wkj). The product rules are in [Jos Strawberries and Greens: MVP product requirements](https://claude.ai/artifact/GYJQYxCEaMQ4xCDm3pkMNz).
+`openapi.yaml` is the API contract between the frontend and the NestJS backend, in OpenAPI 3.1 format. The readable version, with the reasons for each rule, is [docs/api-contract.md](../../docs/api-contract.md). The product rules are in [docs/prd.md](../../docs/prd.md).
 
-The file does not describe two parts of the contract, because OpenAPI cannot describe them. The Socket.IO events are listed at the top of the file. The MQTT device messages are in the doc, in the section "Readings and alerts".
+The file does not describe two parts of the contract, because OpenAPI cannot describe them. The Socket.IO events are listed at the top of the file. The MQTT device messages are in [docs/api-contract.md](../../docs/api-contract.md#mqtt-messages-hardware-to-backend).
 
 ## View the contract
 
@@ -28,7 +28,7 @@ Declare the route `/owner/bookings/lookup` before `/owner/bookings/:id`. If you 
 
 ## Change the contract
 
-1. Propose the change in the contract doc, as a comment or an edit.
-2. When the frontend and the backend agree, change `openapi.yaml` to match the doc.
-3. Run `npm run contract:lint` and `npm run contract:types`.
-4. Commit `openapi.yaml` and the new types in one pull request.
+1. Change `docs/api-contract.md` and `openapi.yaml` together, so they say the same thing.
+2. Run `npm run contract:lint` and `npm run contract:types`.
+3. Commit both files and the new types in one pull request.
+4. Merge only when the frontend and the backend both approve.

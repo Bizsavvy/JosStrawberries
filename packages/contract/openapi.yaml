@@ -4,9 +4,8 @@ info:
   version: 1.0.0-mvp
   description: |
     API contract between the frontend and the backend (NestJS) for the Jos Strawberries and Greens MVP.
-    The human-readable version and the reasons behind each rule are in the doc
-    "Jos Strawberries and Greens: API contract (frontend and backend)". If this file and the doc disagree,
-    raise it in the doc and fix both.
+    The human-readable version and the reasons behind each rule are in docs/api-contract.md
+    in this repository. If this file and docs/api-contract.md disagree, fix both in one pull request.
 
     Conventions:
     - JSON, field names in camelCase. Enums are UPPER_SNAKE_CASE strings.
@@ -27,7 +26,7 @@ info:
     - `device.status` → DeviceStatusEvent
     - `notification.created` → Notification
 
-    Device messages (MQTT) are described in the contract doc, section "Readings and alerts".
+    Device messages (MQTT) are described in docs/api-contract.md, section "MQTT messages".
 servers:
   - url: http://localhost:3000/api/v1
     description: Local
