@@ -11,7 +11,9 @@ This folder is the frontend: the landing page, the farmer app, the owner app and
 | Server data | TanStack Query |
 | API client | openapi-fetch, typed from `packages/contract/openapi.yaml` |
 | Mock API | MSW (Mock Service Worker), in the browser |
-| Styles | Tailwind CSS |
+| Styles | Tailwind CSS v4, with the design tokens in `src/index.css` |
+| Components | shadcn/ui (Radix), restyled to the design system, in `src/components/ui` |
+| Icons | Lucide |
 
 ## Run it
 
@@ -39,6 +41,7 @@ With `VITE_USE_MOCKS=true` in `.env`, the app needs no backend. MSW answers the 
 | `/farmer` | Farmer app |
 | `/owner` | Owner app |
 | `/admin` | Admin app |
+| `/design-system` | Every token and component on one page. Not linked from the app. |
 
 Add each screen as a child of its area in `src/app/router.tsx`. The pages in `src/pages` are placeholders that only prove the data path works. Replace them with the designs.
 
@@ -48,9 +51,25 @@ Add each screen as a child of its area in `src/app/router.tsx`. The pages in `sr
 | --- | --- |
 | `src/app` | Router, area layout, route error page |
 | `src/pages` | One folder for each area |
-| `src/components` | Shared components. `QueryState` shows the loading, empty and error states. |
-| `src/lib` | API client, log-in tokens, query client, types, money and time format |
+| `src/components/ui` | Design system components (restyled shadcn/ui) |
+| `src/components` | Product components: `FloatingTabBar`, `StatusBadge`, `Wordmark`, `QueryState` |
+| `scripts` | `shadcn-px.mjs`, which converts new shadcn components to the design scale |
+| `src/lib` | API client, log-in tokens, query client, types, money and time format, status words, `cn` |
 | `src/mocks` | MSW handlers and seed data |
+
+## Design system
+
+The rules are in [docs/design/design-system.md](../../docs/design/design-system.md). In short:
+
+- Spacing base is 1 px, so `p-17` is 17 px. Use only 4, 6, 10, 17, 27, 44, 72, 116.
+- Text sizes are `text-13`, `text-16`, `text-20`, `text-26`, `text-33`, `text-42`, `text-53`. Tailwind's default sizes (`text-sm` and so on) are turned off.
+- Import `cn` from `@/lib/utils`, not from the `cn` package.
+- To add a shadcn component, run these in `apps/web`, then restyle the file:
+
+  ```powershell
+  npx shadcn@latest add <name>
+  node scripts/shadcn-px.mjs src/components/ui/<name>.tsx
+  ```
 
 ## Call the API
 
