@@ -1,1 +1,200 @@
+/*
+ * Jos Strawberries and Greens design tokens.
+ * The rules behind every value are in docs/design/design-system.md.
+ * Light mode only for the MVP.
+ */
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/host-grotesk';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* Spacing base is 1px, so class numbers are pixels: p-17 = 17px.
+     Use only the golden steps: 4 6 10 17 27 44 72 116.
+     Derived sizes are allowed when built from steps, e.g. a 44px control. */
+  --spacing: 1px;
+
+  /* Radius, golden steps only. rounded-full is for pills and circles. */
+  --radius-*: initial;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-10: 10px;
+  --radius-17: 17px;
+  --radius-27: 27px;
+
+  /* Type: 16 x 1.272^n. The smallest text in the app is 13px. */
+  --text-*: initial;
+  --text-13: 13px;
+  --text-13--line-height: 20px;
+  --text-16: 16px;
+  --text-16--line-height: 24px;
+  --text-20: 20px;
+  --text-20--line-height: 28px;
+  --text-26: 26px;
+  --text-26--line-height: 32px;
+  --text-26--letter-spacing: -0.01em;
+  --text-33: 33px;
+  --text-33--line-height: 40px;
+  --text-33--letter-spacing: -0.015em;
+  --text-42: 42px;
+  --text-42--line-height: 48px;
+  --text-42--letter-spacing: -0.02em;
+  --text-53: 53px;
+  --text-53--line-height: 60px;
+  --text-53--letter-spacing: -0.02em;
+
+  --font-sans: 'Host Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* Brand ramp: leaf green. The exact brand color #3a9a2c is step 500.
+     500 is for icons and focus rings only (3.6:1 on white).
+     600 is the fill under white text (4.6:1). */
+  --color-brand-50: #f2f8f1;
+  --color-brand-100: #e5f1e3;
+  --color-brand-200: #cce3c8;
+  --color-brand-300: #aad1a3;
+  --color-brand-400: #7fba76;
+  --color-brand-500: #3a9a2c;
+  --color-brand-600: #2a861c;
+  --color-brand-700: #1a6d0a;
+  --color-brand-800: #0c5500;
+  --color-brand-900: #074100;
+  --color-brand-950: #032b00;
+
+  /* Neutral ramp with a trace of the brand hue. */
+  --color-neutral-50: #f6f7f6;
+  --color-neutral-100: #edeeed;
+  --color-neutral-200: #dbdddb;
+  --color-neutral-300: #c3c7c4;
+  --color-neutral-400: #a7ada7;
+  --color-neutral-500: #8b938c;
+  --color-neutral-600: #6e776f;
+  --color-neutral-700: #59605a;
+  --color-neutral-800: #444b45;
+  --color-neutral-900: #333833;
+  --color-neutral-950: #202521;
+
+  /* Strawberry: logo, illustration and landing page only.
+     Never a button, a status or text. */
+  --color-strawberry: #e2334f;
+  --color-strawberry-soft: #ffe9e9;
+
+  /* Status. Each has a fill (600, white text), a soft tint (100) and
+     strong text for use on the tint (700). Pairs pass 4.5:1. */
+  --color-success: #008565;
+  --color-success-soft: #e3f1eb;
+  --color-success-strong: #006c51;
+  --color-warning: #a16900;
+  --color-warning-soft: #ffebd3;
+  --color-warning-strong: #835500;
+  --color-danger: #d92d20;
+  --color-danger-soft: #ffe9e5;
+  --color-danger-strong: #b72116;
+  --color-info: #2563eb;
+  --color-info-soft: #e5eeff;
+  --color-info-strong: #1d55d0;
+
+  /* Elevation, for floating layers only (sheets, menus, toasts, tab bar). */
+  --shadow-float: 0 6px 27px -6px rgb(32 37 33 / 0.16), 0 1px 4px rgb(32 37 33 / 0.06);
+}
+
+/* Surfaces follow Material 3: the page is the lightest tone, and each
+   nested container steps darker. Cards have no border. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-high: var(--surface-high);
+  --color-surface-highest: var(--surface-highest);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-field: var(--field);
+  --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
+}
+
+:root {
+  /* Surfaces, lightest to darkest */
+  --background: #fbfdfa; /* page */
+  --field: #ffffff; /* text field fill */
+  --surface: #f1f5ef; /* cards, sheets, dialogs */
+  --surface-high: #e4ece1; /* controls and pressed rows on a card */
+  --surface-highest: #dae2d7; /* controls inside a sheet */
+
+  --foreground: #202521; /* neutral-950 */
+  --muted-foreground: #59605a; /* neutral-700, 5.9:1 on surface */
+
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+
+  --primary: #2a861c; /* brand-600 */
+  --primary-hover: #1a6d0a; /* brand-700 */
+  --primary-foreground: #ffffff;
+  --primary-soft: #e5f1e3; /* brand-100 */
+  --primary-strong: #1a6d0a; /* brand-700, text on primary-soft 5.6:1 */
+
+  --secondary: var(--surface-high);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface);
+  --accent: var(--surface-high);
+  --accent-foreground: var(--foreground);
+  --destructive: #d92d20;
+
+  --border: #c7cec4; /* dividers */
+  --input: #878d85; /* field outline, 3.1:1 on surface */
+  --ring: #3a9a2c; /* brand-500, 3.6:1 on page */
+  --scrim: rgb(32 37 33 / 0.45);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-dvh text-16;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+  .lucide {
+    stroke-width: 1.75;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

@@ -18,22 +18,22 @@ export function QueryState<T>({
   empty?: ReactNode;
   children: (data: T) => ReactNode;
 }) {
-  if (query.isPending) return <p className="text-gray-600">Loading…</p>;
+  if (query.isPending) return <p className="text-muted-foreground">Loading…</p>;
 
   if (query.isError) {
     const message =
       query.error instanceof ApiError ? query.error.message : 'Could not reach the server.';
     return (
-      <div role="alert" className="text-red-700">
+      <div role="alert" className="text-danger-strong">
         <p>{message}</p>
-        <button type="button" className="mt-2 underline" onClick={() => query.refetch()}>
+        <button type="button" className="mt-6 underline" onClick={() => query.refetch()}>
           Try again
         </button>
       </div>
     );
   }
 
-  if (isEmpty?.(query.data)) return <p className="text-gray-600">{empty}</p>;
+  if (isEmpty?.(query.data)) return <p className="text-muted-foreground">{empty}</p>;
 
   return <>{children(query.data)}</>;
 }

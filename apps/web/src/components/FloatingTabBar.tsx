@@ -1,0 +1,76 @@
+import { NavLink } from 'react-router';
+import type { LucideIcon } from 'lucide-react';
+import { cn } from "@/lib/utils";
+
+export interface TabItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  /** Match only the exact path (for the area's home tab). */
+  end?: boolean;
+}
+
+export interface TabAction {
+  label: string;
+  icon: LucideIcon;
+  onClick: () => void;
+}
+
+/**
+ * Mobile navigation: a floating capsule of 3–4 destinations, inset from the
+ * screen edges. The active tab sits in its own lighter capsule and its label
+ * turns semibold, so selection never relies on color alone.
+ * The area's main action (for owners: "New booking") sits outside the
+ * capsule as its own circle. It is never a tab.
+ * Pages that use it need bottom padding: pb-116.
+ */
+export function FloatingTabBar({
+  items,
+  action,
+  className,
+}: {
+  items: TabItem[];
+  action?: TabAction;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-10 px-17 pb-[max(17px,env(safe-area-inset-bottom))]',
+        className,
+      )}
+    >
+      <nav
+        aria-label="Main"
+        className="pointer-events-auto flex h-60 flex-1 items-center gap-4 rounded-full bg-surface/90 p-4 shadow-float backdrop-blur-md sm:max-w-[400px]"
+      >
+        {items.map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn(
+                'flex h-full flex-1 flex-col items-center justify-center gap-2 rounded-full text-13 text-foreground transition-colors',
+                isActive ? 'bg-field font-semibold' : 'font-medium text-muted-foreground hover:text-foreground',
+              )
+            }
+          >
+            <Icon aria-hidden="true" className="size-20" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          aria-label={action.label}
+          className="pointer-events-auto flex size-60 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float transition-colors hover:bg-primary-hover"
+        >
+          <action.icon aria-hidden="true" className="size-27" />
+        </button>
+      )}
+    </div>
+  );
+}

@@ -13,6 +13,11 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       { path: '/', element: <LandingPage /> },
+      // Living reference for the design system. Not linked from the app.
+      {
+        path: '/design-system',
+        lazy: () => import('../pages/DesignSystemPage').then((m) => ({ Component: m.DesignSystemPage })),
+      },
       {
         path: '/farmer',
         element: <AreaLayout area="Farmer" />,

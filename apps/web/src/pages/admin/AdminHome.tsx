@@ -12,26 +12,26 @@ export function AdminHome() {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">Overview</h1>
-      <div className="mt-4">
+      <h1 className="text-20 font-semibold">Overview</h1>
+      <div className="mt-17">
         <QueryState query={query}>
           {(o) => (
-            <dl className="grid grid-cols-2 gap-3 text-sm">
-              <dt className="text-gray-600">Cold rooms</dt>
+            <dl className="grid grid-cols-2 gap-10 text-13">
+              <dt className="text-muted-foreground">Cold rooms</dt>
               <dd>{o.units.stationary}</dd>
-              <dt className="text-gray-600">Mobile units</dt>
+              <dt className="text-muted-foreground">Mobile units</dt>
               <dd>{o.units.mobile}</dd>
-              <dt className="text-gray-600">Units to review</dt>
+              <dt className="text-muted-foreground">Units to review</dt>
               <dd>{o.units.pendingReview}</dd>
-              <dt className="text-gray-600">Farmers</dt>
+              <dt className="text-muted-foreground">Farmers</dt>
               <dd>{o.farmers}</dd>
-              <dt className="text-gray-600">Active bookings</dt>
+              <dt className="text-muted-foreground">Active bookings</dt>
               <dd>{o.bookings.active}</dd>
-              <dt className="text-gray-600">Money held</dt>
+              <dt className="text-muted-foreground">Money held</dt>
               <dd>{formatMoney(o.money.held)}</dd>
-              <dt className="text-gray-600">Devices offline</dt>
+              <dt className="text-muted-foreground">Devices offline</dt>
               <dd>{o.devices.offline}</dd>
-              <dt className="text-gray-600">Open warnings</dt>
+              <dt className="text-muted-foreground">Open warnings</dt>
               <dd>{o.openAlerts.warning}</dd>
             </dl>
           )}

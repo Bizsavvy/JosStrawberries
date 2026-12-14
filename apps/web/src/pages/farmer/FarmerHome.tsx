@@ -21,19 +21,19 @@ export function FarmerHome() {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">Cold rooms near Jos</h1>
-      <p className="text-sm text-gray-600">500 kg, 16 to 23 December</p>
-      <div className="mt-4">
+      <h1 className="text-20 font-semibold">Cold rooms near Jos</h1>
+      <p className="text-13 text-muted-foreground">500 kg, 16 to 23 December</p>
+      <div className="mt-17">
         <QueryState query={query} isEmpty={(d) => d.data.length === 0} empty="No cold rooms found.">
           {(result) => (
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y divide-border">
               {result.data.map(({ unit, distanceKm, freeCapacityKg, total }) => (
-                <li key={unit.id} className="py-3">
+                <li key={unit.id} className="py-10">
                   <p className="font-medium">{unit.name}</p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-13 text-muted-foreground">
                     {unit.ownerName} · {distanceKm} km · {freeCapacityKg.toLocaleString()} kg free
                   </p>
-                  <p className="text-sm">{formatMoney(total)}</p>
+                  <p className="text-13">{formatMoney(total)}</p>
                 </li>
               ))}
             </ul>

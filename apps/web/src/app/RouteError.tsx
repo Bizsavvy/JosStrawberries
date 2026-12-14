@@ -7,10 +7,10 @@ export function RouteError() {
     : 'Something went wrong on this page.';
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="text-xl font-semibold">This page could not load</h1>
-      <p className="mt-2 text-gray-600">{message}</p>
-      <Link to="/" className="mt-4 inline-block underline">
+    <main className="mx-auto max-w-md p-27">
+      <h1 className="text-20 font-semibold">This page could not load</h1>
+      <p className="mt-6 text-muted-foreground">{message}</p>
+      <Link to="/" className="mt-17 inline-block underline">
         Go to the home page
       </Link>
     </main>
