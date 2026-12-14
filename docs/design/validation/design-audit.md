@@ -62,3 +62,21 @@ The screens cover PRD F2 (cold room search with distance, free space and total p
 - **[OPTIONAL IMPROVEMENT]** States not yet designed: loading results, no cold rooms found, search failed, and a quote that comes back `available: false`.
 - **[OPTIONAL IMPROVEMENT]** The map is a placeholder. Pick a map provider before building it.
 - **[OPTIONAL IMPROVEMENT]** The vehicle search (F3) and its results are not designed yet.
+
+# Design review audit: owner onboarding
+
+Date: 15 December 2026. Reviewed in Figma, Owner onboarding page (phone 360): Create account, Enter code, What do you have, Business details, Payout account, First unit, In review. Built on research R-002 and decisions DD-023 to DD-026.
+
+## Status: PASS WITH FLAGS
+
+### Summary
+
+The screens follow the PRD onboarding flow and cover O1, O2 and the cold room part of O3. Each step asks for a small group of fields and has one main button at the bottom. Selected choice cards and produce chips show a check mark or outline as well as color. The data matches the mock owner Amina Yusuf (Plateau Cold Hub).
+
+### Flags
+
+- **[REQUIREMENT VIOLATION]** The password helper says "Use at least 8 characters", but the contract sets no rule. Agree the rule with the backend developer.
+- **[UX-WRITING PROBLEM]** The PRD asks for "business details", but the contract only stores the name and location. If admins need more (for example a CAC number), add it before launch.
+- **[ACCESSIBILITY ISSUE]** "Change number", "Use my location" and "Log in" are under 44 px tall. Pad them to 44 px in code.
+- **[OPTIONAL IMPROVEMENT]** States not yet designed: wrong code, code expired, account name not found, the vehicle form, and rejected or suspended owners.
+- **[OPTIONAL IMPROVEMENT]** The in-review screen does not say how long a review takes. Add a time once admins agree on one.

@@ -132,7 +132,7 @@ With `prefers-reduced-motion`, every animation becomes an instant change (a glob
 
 ## Figma
 
-The Figma file is [Jos Strawberries & Greens](https://www.figma.com/design/jzxZaRWVxtbsXlV1TBYi16/Jos-Strawberries---Greens). It holds the same tokens as `index.css`: a Color collection (`bg/*`, `text/*`, `icon/*`, `line/*`), a Space collection (`space/*`, `radius/*`), text styles named by size (`Display/53` … `Small/13`, plus `Lead/20`) and the `Shadow/Float` effect. The Components page has Button, Badge, Field, Step, Chip, Icon button, Unit card, the farmer Tab bar and the Lucide icons used so far. The Farmer app page holds the farmer screens. If you change a token, change it in both places.
+The Figma file is [Jos Strawberries & Greens](https://www.figma.com/design/jzxZaRWVxtbsXlV1TBYi16/Jos-Strawberries---Greens). It holds the same tokens as `index.css`: a Color collection (`bg/*`, `text/*`, `icon/*`, `line/*`), a Space collection (`space/*`, `radius/*`), text styles named by size (`Display/53` … `Small/13`, plus `Lead/20`) and the `Shadow/Float` effect. The Components page has Button, Badge, Field, Step, Chip, Icon button, Unit card, the farmer Tab bar, Onboarding header, Choice card, Code box and the Lucide icons used so far. The Farmer app and Owner onboarding pages hold the screens. If you change a token, change it in both places.
 
 ## Components
 
