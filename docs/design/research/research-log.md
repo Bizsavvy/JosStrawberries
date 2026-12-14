@@ -46,3 +46,25 @@ Date: 14 December 2026. Platform: iOS.
 5. **After sign-up, a calm "finish your profile" screen gives one next action.** [Airwallex](https://mobbin.com/flows/cc07156a-a771-4a38-ba3a-bc7b5627495e) ("Activate account").
 
 **Decisions informed.** The choice card, progress bar and code-entry (OTP) components in the design system. For the onboarding screens (next step): choice cards for "What do you have?", four steps with a progress bar, and "Send another code" on the code screen.
+
+## R-003: Landing page
+
+Date: 15 December 2026. Platform: web (sections), plus a Pinterest moodboard.
+
+**Question.** How do marketplaces open their landing page, and how do they explain "how it works" to two kinds of users?
+
+**Moodboard.** 19 Pinterest pins saved with Zaboard to the board "Jos Strawberries & Greens", then imported to the Figma file's Moodboard page. Groups: farm marketplace and agritech landing pages, "how it works" sections, cold storage and logistics sites, African farmer photography, mobile landing pages. What they share: deep greens, real farmers in daylight, photos in rounded frames, rows of stats, numbered steps. Many put heavy text on dark full-bleed photos, which is hard to read on a small screen. We kept the photos in their own frames instead. The pins are mood only. Their photos belong to other people.
+
+**Searches (Mobbin sections, web).**
+
+- "two-sided marketplace hero section with search bar"
+- "how it works section with numbered steps"
+
+**What we saw.**
+
+1. **The search sits in the hero, so the first action is the main job.** [Klarna](https://mobbin.com/sites/sections/81368750-7daf-4615-8a68-2006b9361221), [Webflow](https://mobbin.com/sites/sections/bef587eb-ca71-48ea-b83a-d8faa5832041) (with common searches under it), [Zendesk](https://mobbin.com/sites/sections/d22b2a8b-a8cb-40b2-9c03-65dc00cffd41), [Fiverr](https://mobbin.com/sites/sections/5ac201d4-8d2b-4e02-92a5-a660611dd378).
+2. **Zendesk points each audience to its own route from the hero.** [Zendesk](https://mobbin.com/sites/sections/d22b2a8b-a8cb-40b2-9c03-65dc00cffd41) lists Apps, Themes and Partners as separate links beside the search.
+3. **Steps read best as a short numbered list: a title and one line each.** [Railway](https://mobbin.com/sites/sections/35a42526-d3b6-4e26-abf7-47667d6e7479) (vertical, with a line joining the numbers), [Beside](https://mobbin.com/sites/sections/2cfd3169-f61f-4ca5-bd2a-67627febbc84) (01, 02, 03 in columns), [ClassPass](https://mobbin.com/sites/sections/193363c3-3373-49a5-a1d0-00ff01f07b4d).
+4. **A calm photo next to plain copy carries trust without extra words.** [Faire](https://mobbin.com/sites/sections/a9159482-74fe-4b66-8b7d-54e23ad28912).
+
+**Decisions informed.** DD-014 (search card in the hero), DD-015 (steps for farmers and owners), DD-016 (no invented numbers).

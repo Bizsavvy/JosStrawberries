@@ -26,3 +26,21 @@ The tokens, the 22 restyled shadcn components and the 3 product components work 
 - Dark mode (out of scope for the MVP).
 - Real photos on weak networks.
 - Screen reader pass with TalkBack on a real Android phone.
+
+# Design review audit: landing page
+
+Date: 15 December 2026. Reviewed in Figma: "Landing / Phone 360" and "Landing / Desktop 1440" on the Landing page.
+
+## Status: PASS WITH FLAGS
+
+### Summary
+
+The page meets PRD L1 to L3, and L4 (waitlist) is in as well. Both layouts use only the file's tokens, text styles and components. Every text pair passes 4.5:1: the darkest case is pale green on the deep green band at 6.7:1. Icons on tints and field outlines pass 3:1. There are no invented numbers (DD-016).
+
+### Flags for the build
+
+- **[ACCESSIBILITY ISSUE]** The inline links "List your unit" (hero) and "Log in" (owner band) are 24 px tall. In code, pad them to a 44 px tap area.
+- **[UX-WRITING PROBLEM]** The footer has both "Log in" and "Owner log in". If one log-in serves both roles (phone number and code), use one "Log in" link. Check with the backend developer.
+- **[DESIGN-SYSTEM VIOLATION]** The phone hero headline uses `text-42`, but the system reserves 42 for landing section titles and 26 for phone page titles. Accepted for the landing hero only.
+- **[OPTIONAL IMPROVEMENT]** States not yet designed: the search card with an empty location ("Enter where your produce is"), and the waitlist's sent and failed states.
+- **[OPTIONAL IMPROVEMENT]** The photos are AI-generated placeholders (DD-017). Replace them before launch.
