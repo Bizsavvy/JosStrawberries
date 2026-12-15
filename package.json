@@ -1,7 +1,7 @@
 {
   "name": "jos-strawberries",
   "private": true,
-  "description": "Jos Strawberries and Greens: cold storage marketplace for smallholder farmers",
+  "description": "Jos Strawberries and Grains: cold storage marketplace for smallholder farmers",
   "workspaces": [
     "apps/*",
     "packages/*"

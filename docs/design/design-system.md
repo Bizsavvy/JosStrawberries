@@ -2,7 +2,7 @@
 
 Last updated: 15 December 2026
 
-This file is the source of truth for how the Jos Strawberries and Greens web app looks and reads. The code that applies it is in `apps/web/src/index.css` (tokens) and `apps/web/src/components/ui/` (components). To see every token and component on one page, run the app and open `/design-system`.
+This file is the source of truth for how the Jos Strawberries and Grains web app looks and reads. The code that applies it is in `apps/web/src/index.css` (tokens) and `apps/web/src/components/ui/` (components). To see every token and component on one page, run the app and open `/design-system`.
 
 ## Principles
 

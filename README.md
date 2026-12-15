@@ -1,6 +1,6 @@
-# Jos Strawberries and Greens
+# Jos Strawberries and Grains
 
-Jos Strawberries and Greens is a marketplace that connects smallholder farmers to cold storage. Farmers find, book and pay for cold rooms and refrigerated vehicles. Owners list their units and get paid. Hardware in each unit sends temperature, humidity, air quality and carbon monoxide readings to the platform.
+Jos Strawberries and Grains is a marketplace that connects smallholder farmers to cold storage. Farmers find, book and pay for cold rooms and refrigerated vehicles. Owners list their units and get paid. Hardware in each unit sends temperature, humidity, air quality and carbon monoxide readings to the platform.
 
 This repository holds the frontend, the backend and the API contract that connects them.
 

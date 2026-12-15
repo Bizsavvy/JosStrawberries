@@ -1,6 +1,6 @@
 # Research log
 
-Mobbin research for the Jos Strawberries and Greens web app. Each entry records the question, the searches, what we saw, and the decision it informed. References link to Mobbin.
+Mobbin research for the Jos Strawberries and Grains web app. Each entry records the question, the searches, what we saw, and the decision it informed. References link to Mobbin.
 
 ## R-001: Farmer search, results and unit details
 

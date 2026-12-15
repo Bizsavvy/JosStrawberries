@@ -4,7 +4,7 @@ Each decision has an ID, the choice, and the reason. Newest at the bottom.
 
 | ID | Date | Decision | Why |
 | --- | --- | --- | --- |
-| DD-001 | 14 Dec 2026 | **Leaf green** (`#3a9a2c`) is the brand color. Buttons use the darker step `#2a861c`. Strawberry red is for the logo and landing page only. | Chosen by the designer. Green matches "Greens" and fresh produce. Red buttons would look like errors next to temperature alerts. The exact brand green fails white text (3.6:1), so fills use step 600 (4.6:1). |
+| DD-001 | 14 Dec 2026 | **Leaf green** (`#3a9a2c`) is the brand color. Buttons use the darker step `#2a861c`. Strawberry red is for the logo and landing page only. | Chosen by the designer. Green matches fresh produce and growing crops. Red buttons would look like errors next to temperature alerts. The exact brand green fails white text (3.6:1), so fills use step 600 (4.6:1). |
 | DD-002 | 14 Dec 2026 | **Host Grotesk** is the only font, self-hosted, Latin file only (20 kB). | Chosen by the designer. One variable file keeps the download small on weak networks. |
 | DD-003 | 14 Dec 2026 | Surfaces carry a **faint brand tint**. The page is the lightest tone; cards are one step darker; controls on cards one step darker again. Cards have no border or shadow. | Chosen by the designer. One brand, not multi-tenant, so a brand tint suits it. Tone steps separate cards without border noise. |
 | DD-004 | 14 Dec 2026 | Spacing, radius and type use **golden-ratio scales**, with a **1 px spacing base** in Tailwind so class numbers equal pixels. | The designer's standing preference. Pixel class names match the design numbers. Cost: every new shadcn component must be converted (`scripts/shadcn-px.mjs`). |

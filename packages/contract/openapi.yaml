@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Jos Strawberries and Greens API
+  title: Jos Strawberries and Grains API
   version: 1.0.0-mvp
   description: |
-    API contract between the frontend and the backend (NestJS) for the Jos Strawberries and Greens MVP.
+    API contract between the frontend and the backend (NestJS) for the Jos Strawberries and Grains MVP.
     The human-readable version and the reasons behind each rule are in docs/api-contract.md
     in this repository. If this file and docs/api-contract.md disagree, fix both in one pull request.
 

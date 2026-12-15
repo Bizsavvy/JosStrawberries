@@ -8,7 +8,7 @@ export function Wordmark({ className, short = false }: { className?: string; sho
   return (
     <span className={cn('inline-flex items-center gap-6 font-heading font-bold text-foreground', className)}>
       <span aria-hidden="true" className="size-10 rounded-full bg-strawberry" />
-      {short ? 'Jos S&G' : 'Jos Strawberries and Greens'}
+      {short ? 'Jos S&G' : 'Jos Strawberries and Grains'}
     </span>
   );
 }
