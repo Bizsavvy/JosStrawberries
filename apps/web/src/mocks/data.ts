@@ -69,6 +69,18 @@ export const ownerProfiles: OwnerProfile[] = [
   },
 ];
 
+// Bank codes as used by Nigerian payment providers. Enough for the payout form.
+export const banks = [
+  { code: '044', name: 'Access Bank' },
+  { code: '011', name: 'First Bank of Nigeria' },
+  { code: '058', name: 'Guaranty Trust Bank' },
+  { code: '50211', name: 'Kuda Bank' },
+  { code: '50515', name: 'Moniepoint' },
+  { code: '999992', name: 'OPay' },
+  { code: '033', name: 'United Bank for Africa' },
+  { code: '057', name: 'Zenith Bank' },
+];
+
 // ---------------------------------------------------------------- Produce
 
 // Safe ranges are placeholders until the hardware engineers give real ones.

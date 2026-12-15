@@ -9,8 +9,9 @@
 // Amina (Plateau Cold Hub) and /bookings acts as Musa (a farmer).
 import { http, HttpResponse } from 'msw/http';
 import { env } from '../lib/env';
-import type { ApiErrorBody, Booking, Unit, User } from '../lib/types';
+import type { ApiErrorBody, Booking, OwnerProfile, Unit, User } from '../lib/types';
 import {
+  banks,
   bookings,
   daysBetween,
   distanceKm,
@@ -61,6 +62,12 @@ function forFarmer(booking: Booking): Booking {
 const isLive = (unit: Unit) =>
   unit.status === 'ACTIVE' &&
   ownerProfiles.some((p) => p.userId === unit.ownerId && p.approvalStatus === 'APPROVED');
+
+/** Owner routes act as the logged-in owner, or as Amina when nobody is logged in. */
+const ownerOf = (request: Request) => currentUser(request) ?? seedUsers.amina;
+
+// Uploaded photos stay in the browser as blob URLs, like a fake CDN.
+const uploaded = new Map<string, Blob>();
 
 const OPEN_STATUSES: Booking['status'][] = ['PENDING_PAYMENT', 'AWAITING_OWNER', 'CONFIRMED', 'IN_PROGRESS'];
 
@@ -238,6 +245,84 @@ export const handlers = [
         (!q.get('status') || u.status === q.get('status')),
     );
     return HttpResponse.json(paged(request, mine));
+  }),
+
+  // Onboarding ----------------------------------------------------------
+  http.put(url('/owner/profile'), async ({ request }) => {
+    const owner = ownerOf(request);
+    const body = (await request.json()) as Pick<OwnerProfile, 'businessName' | 'unitTypes' | 'location'>;
+    if (!body.businessName || body.businessName.trim().length < 2) {
+      return fail(422, 'VALIDATION_FAILED', 'Some fields are not valid.', [
+        { field: 'businessName', message: 'Enter your business name.' },
+      ]);
+    }
+    let profile = ownerProfiles.find((p) => p.userId === owner.id);
+    if (profile) {
+      Object.assign(profile, body);
+    } else {
+      profile = { userId: owner.id, approvalStatus: 'PENDING_REVIEW', ...body };
+      ownerProfiles.push(profile);
+    }
+    return HttpResponse.json(profile);
+  }),
+
+  http.get(url('/banks'), () => HttpResponse.json({ data: banks })),
+
+  // Any 10-digit number resolves, except 0000000000, which tests the "not found" state.
+  http.post(url('/owner/payout-account/resolve'), async ({ request }) => {
+    const { bankCode, accountNumber } = (await request.json()) as { bankCode: string; accountNumber: string };
+    if (!banks.some((b) => b.code === bankCode) || !/^\d{10}$/.test(accountNumber) || accountNumber === '0000000000') {
+      return fail(404, 'NOT_FOUND', 'We could not find this account.');
+    }
+    const owner = ownerOf(request);
+    const name = ownerProfiles.find((p) => p.userId === owner.id)?.businessName ?? owner.fullName;
+    return HttpResponse.json({ accountName: name.toUpperCase() });
+  }),
+
+  http.put(url('/owner/payout-account'), async ({ request }) => {
+    const { bankCode, accountNumber } = (await request.json()) as { bankCode: string; accountNumber: string };
+    const owner = ownerOf(request);
+    const profile = ownerProfiles.find((p) => p.userId === owner.id);
+    const bank = banks.find((b) => b.code === bankCode);
+    if (!profile || !bank || accountNumber === '0000000000') return notFound();
+    profile.payoutAccount = {
+      bankCode,
+      bankName: bank.name,
+      accountNumberLast4: accountNumber.slice(-4),
+      accountName: profile.businessName.toUpperCase(),
+    };
+    return HttpResponse.json(profile.payoutAccount);
+  }),
+
+  http.post(url('/uploads'), async ({ request }) => {
+    const file = (await request.formData()).get('file');
+    if (!(file instanceof Blob) || !file.type.startsWith('image/')) {
+      return fail(422, 'VALIDATION_FAILED', 'Some fields are not valid.', [
+        { field: 'file', message: 'Choose a photo (JPG or PNG).' },
+      ]);
+    }
+    const blobUrl = URL.createObjectURL(file);
+    uploaded.set(blobUrl, file);
+    return HttpResponse.json({ url: blobUrl }, { status: 201 });
+  }),
+
+  http.post(url('/owner/units'), async ({ request }) => {
+    const owner = ownerOf(request);
+    const body = (await request.json()) as Omit<Unit, 'id' | 'ownerId' | 'ownerName' | 'status' | 'createdAt'> & {
+      draft?: boolean;
+    };
+    const { draft, ...input } = body;
+    const unit: Unit = {
+      ...input,
+      photos: input.photos ?? [],
+      id: crypto.randomUUID(),
+      ownerId: owner.id,
+      ownerName: ownerProfiles.find((p) => p.userId === owner.id)?.businessName ?? owner.fullName,
+      status: draft ? 'DRAFT' : 'PENDING_REVIEW',
+      createdAt: new Date().toISOString(),
+    };
+    units.push(unit);
+    return HttpResponse.json(unit, { status: 201 });
   }),
 
   // Declared before /owner/bookings/:id, the same as in NestJS.
