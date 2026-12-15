@@ -100,14 +100,21 @@ The header shows the role button (**Your bookings** or **Your business**) instea
 
 ### Rules for all motion
 
-- **No motion library.** Use CSS, `tw-animate-css` (already installed) and the browser's View Transitions API. A library such as Motion adds tens of kilobytes, which costs farmers on weak networks.
-- Animate only `transform` and `opacity`. These stay smooth on cheap Android phones.
-- Add shared tokens to `index.css`:
-  - `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for things that enter.
-  - `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` for things that move on screen.
-  - `--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)` for sheets.
-- Everyday app motion stays under 300 ms. Only the landing page and success screens may take longer.
-- **Reduced motion**: today every animation becomes instant. Change this to "fades only": when the phone asks for reduced motion, nothing moves or scales, but fades still run at 150 ms. This keeps changes clear without movement.
+- **GSAP** (`gsap` and `@gsap/react`, decided by the designer, DD-031) runs the motion. GSAP and all its plugins are free to use. We use:
+  - **ScrollTrigger**, so content appears when it scrolls into view (`ScrollTrigger.batch`, once only).
+  - **Flip**, for the tab bar capsule.
+  - The `useGSAP` hook, so every animation is cleaned up when a screen closes.
+- **Press feedback stays in CSS** (item 1). It must show at the moment of the tap, before any script runs.
+- **Keep the download small.** GSAP with ScrollTrigger and Flip adds about 40 kB (gzip). All imports go through one file, `lib/motion.ts`, so the cost is paid once and is easy to measure.
+- **Content never depends on the script.** Elements start visible in the HTML. GSAP hides them only when it is about to animate them (`gsap.from`). If the script is slow or fails, people still see everything.
+- **Subtle stagger**: 0.06 s between items in a group, and at most 6 items stagger (0.3 s in total). Items after the sixth appear with the sixth.
+- **In view**: a block starts when its top passes 85% of the screen height (`start: 'top 85%'`). It plays once and does not reverse on scroll up.
+- Animate only `transform` and `opacity` (`y`, `scale`, `autoAlpha`). These stay smooth on cheap Android phones.
+- Shared eases in `lib/motion.ts`:
+  - `power3.out` for things that enter (close to `cubic-bezier(0.23, 1, 0.32, 1)`).
+  - `power2.inOut` for things that move on screen.
+- Everyday app motion stays under 0.3 s. Only the landing page and success screens may take longer.
+- **Reduced motion** (DD-030): `gsap.matchMedia()` checks `prefers-reduced-motion`. When it is on, nothing moves or scales, there is no stagger, and fades run at 0.15 s. The CSS rule in `index.css` still makes CSS transitions instant.
 - Motion is never the only signal. Every change still has text or an icon.
 
 ### What gets motion
@@ -117,16 +124,17 @@ In order of value:
 | # | Where | Today | Why it moves | How often | Motion |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Buttons, result cards, tab bar items, choice cards (`components/ui/button.tsx`, results pages) | Color change only | Feedback. On a slow phone the press shows at once, before the next screen loads. | Tens of times a day | `:active { transform: scale(0.97) }`, `transition: transform 160ms var(--ease-out)`. Cards use `scale(0.98)`. Changes the "no movement" rule, so it needs DD-028. |
-| 2 | Floating tab bar (`components/FloatingTabBar.tsx`) | The active capsule jumps to the new tab | Spatial: shows where you went | Tens of times a day | Give the active capsule `view-transition-name: tab-capsule` and use React Router's `viewTransition` on tab links. The capsule slides to the new tab in 200 ms `var(--ease-in-out)`. The page under it fades in 150 ms. Browsers without View Transitions switch instantly. |
-| 3 | Landing page (`pages/LandingPage.tsx`) | All content is still | Explanation. People see it once or twice. | Rare | Hero heading, text and search card rise 8 px and fade in, 400 ms `var(--ease-out)`, 60 ms apart. Later sections fade up 12 px as they scroll into view, once only, using CSS `animation-timeline: view()` (no JavaScript). The steps in "How it works" come in 60 ms apart. The hero photo does not animate, because it is the largest image and must show at once. |
-| 4 | Success moments: payment done (`PaymentReturnPage.tsx`, `Outcome`), booking accepted, check-in done, trip delivered | The screen appears flat | Delight, for rare high-value moments | Rare | The icon circle grows from `scale(0.8)` with opacity 0 to full size, 400 ms `var(--ease-out)`. The check mark then draws in, 300 ms. The title fades in 100 ms after. |
-| 5 | Loading to content: results lists, booking details | Skeletons swap to content in one jump | Avoids a jarring change | Occasional | Content fades in 150 ms. The first 6 result cards come in 40 ms apart (240 ms at most). Cards after the sixth appear at once. Tapping works at all times. |
-| 6 | Trip stages on the owner booking page (`OwnerBookingDetailsPage.tsx`, `TripStages`) | The next dot fills at once | State: shows the trip moved forward | A few times a trip | The new dot fills by scaling in from 0.6, 200 ms `var(--ease-out)`. The line to it grows top to bottom (`scaleY`), 250 ms. |
+| 2 | Floating tab bar (`components/FloatingTabBar.tsx`) | The active capsule jumps to the new tab | Spatial: shows where you went | Tens of times a day | The active capsule is one element that GSAP **Flip** moves to the new tab: 0.25 s `power2.inOut`. The new page's content fades in, 0.15 s. No slide. |
+| 3 | Landing page (`pages/LandingPage.tsx`) | All content is still | Explanation. People see it once or twice. | Rare | On load, the hero heading, text and search card rise 12 px and fade in, 0.6 s `power3.out`, 0.06 s apart. Every later section comes in when in view: its title first, then its items (problem points, unit kinds, steps, example result, owner band, waitlist), each rising 16 px, 0.6 s, 0.06 s apart. The hero photo does not animate, because it is the largest image and must show at once. |
+| 4 | Success moments: payment done (`PaymentReturnPage.tsx`, `Outcome`), booking accepted, check-in done, trip delivered | The screen appears flat | Delight, for rare high-value moments | Rare | The icon circle grows from `scale(0.8)` and fades in, 0.4 s `back.out(1.6)`. Then the title and text rise 8 px and fade in, 0.4 s, 0.06 s apart. |
+| 5 | Lists in the app: results, bookings, owner home "Needs you", units, earnings, account rows | Content swaps in from the skeleton in one jump | Avoids a jarring change | Occasional | When the list is in view, rows rise 8 px and fade in, 0.3 s `power3.out`, 0.06 s apart, 6 at most. Rows below the screen come in as they scroll into view. Tapping works at all times, even mid-animation. |
+| 6 | Trip stages on the owner booking page (`OwnerBookingDetailsPage.tsx`, `TripStages`) | The next dot fills at once | State: shows the trip moved forward | A few times a trip | The new dot scales in from 0.6, 0.2 s `power3.out`. |
 | 7 | Phone menu, log-out dialog, edit sheets | New | Spatial | Occasional | No new motion. They use the existing Sheet and Dialog rules. |
 
 ### What does not get motion, and why
 
-- **Page slides between screens.** Farmers move between tabs often. A slide makes each move feel slow and suggests a depth that is not there. A 150 ms fade is enough (item 2).
+- **Page slides between screens.** Farmers move between tabs often. A slide makes each move feel slow and suggests a depth that is not there. A 0.15 s fade is enough (item 2).
+- **Forms and prices.** Fields, totals and price lines appear at once. People act on them, so they must never be hidden while an animation runs.
 - **Counting up prices, totals and earnings.** People read these to decide. A number that moves is harder to trust and to read.
 - **Parallax or zoom on the hero photo.** It costs battery and frame rate on cheap phones, and it delays the main image.
 - **Shaking a field on an error.** The error text already says what went wrong. A shake adds nothing for screen readers or people who turn motion off.
@@ -141,16 +149,17 @@ Each part is its own pull request.
 | --- | --- | --- |
 | A | Log-out, farmer and owner account pages, admin log-out, mock handlers | Must have by Thursday |
 | B | Phone menu and logged-in header on the landing page | Must have by Thursday |
-| C | Motion base: tokens, reduced-motion change, press feedback (1), tab capsule and page fade (2) | Should have |
-| D | Landing page motion (3), success moments (4), loading fades (5), trip stages (6) | Nice to have |
+| C | Motion base: GSAP setup in `lib/motion.ts`, a `Reveal` helper for in-view staggers, reduced motion, press feedback (1), landing page (3) | Should have |
+| D | Tab capsule (2), success moments (4), app lists (5), trip stages (6) | Nice to have |
 
 Design first: draw the account page (farmer, owner, logged out), the log-out dialog and the phone menu in the Figma file, then build. If time is short, build PR A and PR B from this plan and add the screens to Figma after.
 
-## Decisions to make
+## Decisions
 
-These go into `docs/design/decisions/design-decisions.md` once agreed.
+Recorded in `docs/design/decisions/design-decisions.md`.
 
-- **DD-027**: Log-out asks to confirm first. Recommended: yes.
-- **DD-028**: Buttons and cards scale slightly when pressed. This replaces "Buttons, chips: color change only. No movement." in the design system. Recommended: yes.
-- **DD-029**: Owners reach their account from an initials button on Owner Home, not from a fifth tab. Recommended: yes.
-- **DD-030**: Reduced motion keeps fades and drops movement, instead of turning everything off. Recommended: yes.
+- **DD-027**: Log-out asks to confirm first. Agreed.
+- **DD-028**: Buttons and cards scale slightly when pressed. Agreed.
+- **DD-029**: Owners reach their account from an initials button on Owner Home, not from a fifth tab. Agreed.
+- **DD-030**: Reduced motion keeps fades and drops movement. Recommended, not yet confirmed.
+- **DD-031**: GSAP runs the motion, with in-view reveals and a subtle stagger. Decided by the designer.

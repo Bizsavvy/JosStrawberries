@@ -10,6 +10,7 @@ import { unitStatusLook } from '@/lib/status';
 import type { Booking } from '@/lib/types';
 import { produceTypesQuery } from '../farmer/coldRoomSearch';
 import { formatTime } from '../farmer/bookingShared';
+import { initials } from '@/components/account';
 import { useMe } from './onboarding/OnboardingPage';
 import { OwnerPage } from './OwnerLayout';
 import { bookingLoad, earningsQuery, ownerBookingsQuery, ownerUnitsQuery } from './ownerShared';
@@ -52,9 +53,18 @@ export function OwnerHome() {
 
   return (
     <OwnerPage>
-      <div className="flex flex-col gap-4">
-        <p className="text-13 text-muted-foreground">{longDay.format(new Date())}</p>
-        <h1 className="text-26 font-bold">{me.ownerProfile?.businessName ?? 'Your business'}</h1>
+      <div className="flex items-start justify-between gap-17">
+        <div className="flex min-w-0 flex-col gap-4">
+          <p className="text-13 text-muted-foreground">{longDay.format(new Date())}</p>
+          <h1 className="text-26 font-bold">{me.ownerProfile?.businessName ?? 'Your business'}</h1>
+        </div>
+        <Link
+          to={ownerPaths.account}
+          aria-label="Account"
+          className="flex size-44 shrink-0 items-center justify-center rounded-full bg-primary-soft text-13 font-semibold text-primary-strong outline-none hover:bg-brand-200 focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span aria-hidden="true">{initials(me.user.fullName)}</span>
+        </Link>
       </div>
 
       <Link

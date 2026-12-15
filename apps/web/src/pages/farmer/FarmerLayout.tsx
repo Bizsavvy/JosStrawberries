@@ -42,13 +42,3 @@ export function FarmerTabBar() {
     />
   );
 }
-
-/** Bookings and Account are not built yet. */
-export function FarmerComingSoon({ title }: { title: string }) {
-  return (
-    <FarmerPage withTabBar>
-      <h1 className="text-26 font-bold">{title}</h1>
-      <p className="text-16 text-muted-foreground">This part of the app is not built yet.</p>
-    </FarmerPage>
-  );
-}

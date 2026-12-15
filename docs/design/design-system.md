@@ -119,14 +119,16 @@ Lucide (`lucide-react`), stroke width 1.75. Central Icons is preferred but is no
 
 ### Motion
 
-Motion is rare and short. It only explains where something came from.
+Motion is short and has a reason: feedback, showing where something came from, or bringing content into view. GSAP runs it (DD-031). The full plan is in `docs/design/plans/account-menu-motion.md`.
 
 | Pattern | Motion |
 | --- | --- |
 | Sheet | Slides from its edge, 250 ms ease-out in, 200 ms ease-in out. Scrim fades. |
 | Dialog | Fades and scales from 95%, 200 ms in, 150 ms out. |
 | Toast | Sonner's default slide. |
-| Buttons, chips | Color change only. No movement. |
+| Buttons, chips | Shrink when pressed: `scale(0.97)`, 160 ms ease-out, in CSS (DD-028). |
+| Cards that open something | Shrink when pressed: `scale(0.98)`, 160 ms ease-out (DD-028). |
+| Content blocks and lists | Rise and fade in when they scroll into view, once, with GSAP. 0.06 s stagger, 6 items at most (DD-031). |
 
 With `prefers-reduced-motion`, every animation becomes an instant change (a global rule in `index.css`).
 
