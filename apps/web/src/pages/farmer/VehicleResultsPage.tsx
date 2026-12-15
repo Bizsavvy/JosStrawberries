@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftIcon, InfoIcon, MapPinIcon, PackageIcon, PencilIcon, RouteIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -103,13 +104,13 @@ function Results({ search }: { search: TripSearch }) {
             <ToggleGroupItem value="nearest">Nearest</ToggleGroupItem>
             <ToggleGroupItem value="price">Lowest price</ToggleGroupItem>
           </ToggleGroup>
-          <ul className="flex flex-col gap-17">
+          <RevealList className="flex flex-col gap-17">
             {results.map((r) => (
               <li key={r.unit.id}>
                 <VehicleCard result={r} href={`${tripPaths.book(r.unit.id)}?${tripToParams(search)}`} />
               </li>
             ))}
-          </ul>
+          </RevealList>
           <p className="flex gap-6 text-13 text-muted-foreground">
             <InfoIcon aria-hidden="true" className="mt-2 size-16 shrink-0" />
             We only show vehicles that are free at your pickup time and can carry all your produce.

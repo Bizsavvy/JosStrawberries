@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronRightIcon, LogOutIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import { RevealList } from './motion';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -61,7 +62,7 @@ export function AccountGroup({ title, label, children }: { title?: string; label
   return (
     <section className="flex flex-col gap-10" aria-label={title ? undefined : label}>
       {title && <h2 className="text-16 font-semibold">{title}</h2>}
-      <ul className="flex flex-col divide-y divide-border overflow-hidden rounded-17 bg-surface">{children}</ul>
+      <RevealList className="flex flex-col divide-y divide-border overflow-hidden rounded-17 bg-surface">{children}</RevealList>
     </section>
   );
 }

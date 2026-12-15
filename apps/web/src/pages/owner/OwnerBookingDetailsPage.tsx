@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeftIcon, CircleCheckIcon, CircleIcon, PhoneIcon } from 'lucide-react';
+import { EnterOnChange } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,6 +22,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { api, ApiError, unwrap } from '@/lib/api';
 import { formatDateTime, formatDay, formatDayRange, formatKg, formatMoney } from '@/lib/format';
+import { useStageMotion } from '@/lib/motion';
 import { formatPhone } from '@/lib/phone';
 import { ownerPaths } from '@/lib/session';
 import { bookingStatusLook } from '@/lib/status';
@@ -86,7 +88,10 @@ function Details({ booking: b }: { booking: Booking }) {
         <StatusBadge look={bookingStatusLook(b.status, b.type, 'owner')} className="mt-4" />
       </div>
 
-      <NextStep booking={b} />
+      {/* When an action moves the booking on, the new note rises in. */}
+      <EnterOnChange changeKey={stepKey(b)} className="empty:hidden">
+        <NextStep booking={b} />
+      </EnterOnChange>
 
       <Section title="Farmer">
         <div className="flex items-center justify-between gap-10">
@@ -203,6 +208,9 @@ function Note({ tone, title, children }: { tone: keyof typeof noteTone; title: s
     </section>
   );
 }
+
+/** Which note NextStep shows. A trip keeps one note while its stages move on. */
+const stepKey = (b: Booking) => (b.mobile && ['CONFIRMED', 'IN_PROGRESS'].includes(b.status) ? 'trip' : b.status);
 
 function NextStep({ booking: b }: { booking: Booking }) {
   useNow();
@@ -447,18 +455,19 @@ const STAGES: { stage: TripStage; name: string; action: string }[] = [
 function TripStages({ booking: b }: { booking: Booking }) {
   const current = STAGES.findIndex((s) => s.stage === b.mobile?.stage);
   const next = STAGES[current + 1];
+  const stages = useStageMotion(current);
   const move = useBookingAction((stage: TripStage) =>
     unwrap(api.POST('/owner/bookings/{id}/trip-stage', { params: { path: { id: b.id } }, body: { stage } })),
   );
   return (
     <Note tone="info" title="Trip">
-      <ol className="flex flex-col gap-6" aria-label="Trip stages">
+      <ol ref={stages} className="flex flex-col gap-6" aria-label="Trip stages">
         {STAGES.map((s, i) => {
           const done = i <= current;
           return (
             <li key={s.stage} className={cn('flex items-center gap-10', !done && 'text-muted-foreground')}>
               {done ? (
-                <CircleCheckIcon aria-hidden="true" className="size-20 shrink-0 text-primary-strong" />
+                <CircleCheckIcon aria-hidden="true" data-stage={i} className="size-20 shrink-0 text-primary-strong" />
               ) : (
                 <CircleIcon aria-hidden="true" className="size-20 shrink-0" />
               )}

@@ -128,9 +128,14 @@ Motion is short and has a reason: feedback, showing where something came from, o
 | Toast | Sonner's default slide. |
 | Buttons, chips | Shrink when pressed: `scale(0.97)`, 160 ms ease-out, in CSS (DD-028). |
 | Cards that open something | Shrink when pressed: `scale(0.98)`, 160 ms ease-out (DD-028). |
-| Content blocks and lists | Rise and fade in when they scroll into view, once, with GSAP. 0.06 s stagger, 6 items at most (DD-031). |
+| Landing page blocks | Rise 16 px and fade in when they scroll into view, once, 0.6 s. 0.06 s stagger, 6 items at most (DD-031). Use `data-reveal` and `useReveal()`. |
+| Lists in the app | Rows rise 8 px and fade in, 0.3 s, 0.06 s apart. Use `RevealList` in place of `ul`, rendered once the data is there. |
+| Tab bar | The active capsule slides to the tapped tab (GSAP Flip, 0.25 s `power2.inOut`). The page's content fades in, 0.15 s. No page slide. |
+| Success moment | The icon circle grows from 0.8 (0.4 s `back.out(1.6)`), then the title and text rise 8 px, 0.06 s apart. Use `SuccessMoment`. Only for rare, good moments, such as a paid booking. |
+| A note that changes after an action | The new note rises 8 px and fades in, 0.3 s. Never on first load. Use `EnterOnChange`. |
+| Trip stages | The newly filled dot scales in from 0.6, 0.2 s. |
 
-With `prefers-reduced-motion`, every animation becomes an instant change (a global rule in `index.css`).
+With `prefers-reduced-motion`, nothing moves or scales: GSAP motion becomes a 0.15 s fade and the tab capsule jumps (DD-030). CSS transitions become instant (a global rule in `index.css`).
 
 ## Figma
 
