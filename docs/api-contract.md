@@ -1,6 +1,6 @@
 # Jos Strawberries and Greens: API contract (frontend and backend)
 
-Last updated: 14 December 2026
+Last updated: 15 December 2026
 
 ## About this contract
 
@@ -22,6 +22,16 @@ How we change the contract:
 3. After the merge, the backend updates the code and Swagger. The frontend updates its mocks and types.
 
 Adding an optional field to a response is not a breaking change, and needs no agreement. Removing or renaming a field, or changing its type, needs agreement.
+
+### Decisions after the first backend review (15 December)
+
+The first backend build differed from this contract on the points below. These decisions confirm the contract.
+
+1. **Base path.** All endpoints sit under `/api/v1`, so a later version can live beside it.
+2. **Money.** Amounts are integer kobo with a `currency` field, as in Conventions. Not decimal naira, and not strings.
+3. **Roles.** The roles are `FARMER`, `OWNER` and `ADMIN`. The product serves farmers and the owners of cold rooms and vehicles, so general names such as customer, merchant or transporter do not fit.
+4. **Vehicles.** An owner lists a vehicle as a unit, and a farmer books it, the same way as a cold room. See "Search mobile units" and "Bookings". There is no open transport request that drivers accept.
+5. **Payments.** For the demo the backend simulates payment. After the demo we connect Bachs (bachs.io). See "Payments and payouts".
 
 ## Conventions
 
@@ -469,7 +479,15 @@ When a booking becomes `COMPLETED`, the backend releases the payout to the owner
 
 ## Payments and payouts
 
-The farmer pays on the payment provider's own checkout page, and only the provider's webhook can mark a booking as paid. The provider is not chosen yet, so these endpoints hide it from the frontend. The frontend never talks to the provider directly.
+The farmer pays on the payment provider's own checkout page, and only the provider's webhook can mark a booking as paid. These endpoints hide the provider from the frontend. The frontend never talks to the provider directly.
+
+The provider is Bachs (bachs.io). We connect it after the demo. Until then the backend simulates payment behind the same endpoints:
+
+- `POST /bookings/:id/pay` returns a `checkoutUrl` to a simulated checkout page, and a `reference`.
+- Paying on that page, or calling `POST /payments/verify` with the reference, marks the booking as paid, the same way a real webhook would.
+- The backend still records the held money, the commission and the payout when the booking is completed, so the owner earnings screens work.
+
+The frontend does not change when Bachs replaces the simulation.
 
 | Method | Path | Role | Purpose |
 | --- | --- | --- | --- |
@@ -658,7 +676,7 @@ Render settings for the monorepo: leave the root directory empty. Set the build 
 
 ## Open questions
 
-- [ ] Payment provider, and whether it can hold funds and split payouts.
+- [x] Payment provider: Bachs (bachs.io), after the demo. Simulated until then. Still to check: can Bachs hold funds and split payouts?
 - [ ] How to work out trip distance: straight line, or a maps service with road distance.
 - [ ] How to collect commission on cash bookings.
 - [ ] Unit and range of the air quality value from the device.
