@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftIcon, InfoIcon, MapPinIcon, PackageIcon, PencilIcon, SnowflakeIcon } from 'lucide-react';
+import { ArrowLeftIcon, InfoIcon, MapPinIcon, PackageIcon, PencilIcon, SnowflakeIcon, TruckIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -166,11 +166,12 @@ function ColdRoomCard({ result, href }: { result: StationarySearchResult; href: 
 }
 
 /** A unit photo, or a calm placeholder when the owner has not added one. */
-export function UnitPhoto({ src, className }: { src?: string; className?: string }) {
+export function UnitPhoto({ src, className, vehicle }: { src?: string; className?: string; vehicle?: boolean }) {
   if (!src) {
+    const Icon = vehicle ? TruckIcon : SnowflakeIcon;
     return (
       <div className={`flex w-full items-center justify-center bg-surface-high ${className ?? ''}`}>
-        <SnowflakeIcon aria-hidden="true" className="size-27 text-muted-foreground" />
+        <Icon aria-hidden="true" className="size-27 text-muted-foreground" />
       </div>
     );
   }

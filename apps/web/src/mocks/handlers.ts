@@ -88,6 +88,21 @@ const uploaded = new Map<string, Blob>();
 
 const OPEN_STATUSES: Booking['status'][] = ['PENDING_PAYMENT', 'AWAITING_OWNER', 'CONFIRMED', 'IN_PROGRESS'];
 
+/** A vehicle can do one trip in a 6-hour window. */
+const TRIP_WINDOW_MS = 6 * 60 * 60_000;
+const hasTripNear = (unitId: string, pickupAt: string, exceptId?: string) =>
+  bookings.some(
+    (b) =>
+      b.id !== exceptId &&
+      b.unit.id === unitId &&
+      !!b.mobile &&
+      OPEN_STATUSES.includes(expireIfLate(b).status) &&
+      Math.abs(Date.parse(b.mobile.pickupAt) - Date.parse(pickupAt)) < TRIP_WINDOW_MS,
+  );
+
+/** Vehicles only take trips that start within this distance of their base. */
+const VEHICLE_REACH_KM = 200;
+
 const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
 
 /** Booking codes skip letters and digits that look alike (0/O, 1/I/L). */
@@ -227,15 +242,23 @@ export const handlers = [
     const pickup = { lat: Number(q.get('pickupLat')), lng: Number(q.get('pickupLng')) };
     const dropoff = { lat: Number(q.get('dropoffLat')), lng: Number(q.get('dropoffLng')) };
     const quantityKg = Number(q.get('quantityKg'));
+    const pickupAt = q.get('pickupAt');
+    const produceTypeId = q.get('produceTypeId');
+    if (!pickupAt || !(quantityKg > 0) || [pickup.lat, pickup.lng, dropoff.lat, dropoff.lng].some(Number.isNaN)) {
+      return fail(422, 'VALIDATION_FAILED', 'Some fields are not valid.');
+    }
     const tripKm = distanceKm(pickup, dropoff);
     const results = units
       .filter((u) => u.type === 'MOBILE' && isLive(u) && u.capacityKg >= quantityKg)
+      .filter((u) => !produceTypeId || u.produceTypeIds.includes(produceTypeId))
+      .filter((u) => !hasTripNear(u.id, pickupAt))
       .map((unit) => ({
         unit,
         distanceKm: distanceKm(unit.mobile!.baseLocation, pickup),
         tripDistanceKm: tripKm,
         total: priceTrip(unit, tripKm).total,
       }))
+      .filter((r) => r.distanceKm <= VEHICLE_REACH_KM)
       .sort((a, b) => a.distanceKm - b.distanceKm);
     return HttpResponse.json(paged(request, results));
   }),
@@ -252,6 +275,7 @@ export const handlers = [
       quantityKg: number;
       startDate?: string;
       endDate?: string;
+      pickupAt?: string;
       pickup?: { lat: number; lng: number };
       dropoff?: { lat: number; lng: number };
     };
@@ -259,6 +283,9 @@ export const handlers = [
     if (!unit) return notFound();
     if (body.quantityKg > unit.capacityKg) {
       return HttpResponse.json({ available: false, reason: 'This unit cannot hold that much.' });
+    }
+    if (unit.type === 'MOBILE' && body.pickupAt && hasTripNear(unit.id, body.pickupAt)) {
+      return HttpResponse.json({ available: false, reason: 'This vehicle already has a trip near that time.' });
     }
     const full =
       unit.type === 'STATIONARY' && body.startDate && body.endDate
@@ -313,6 +340,9 @@ export const handlers = [
     } else {
       if (!body.pickup || !body.dropoff || !body.pickupAt) {
         return fail(422, 'VALIDATION_FAILED', 'Check the booking details.', [{ field: 'pickup', message: 'Enter the pickup and drop-off places.' }]);
+      }
+      if (hasTripNear(unit.id, body.pickupAt)) {
+        return fail(409, 'CONFLICT', 'This vehicle already has a trip near that time.');
       }
       const km = distanceKm(body.pickup, body.dropoff);
       details = {
