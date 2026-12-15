@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardListIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -105,13 +106,13 @@ export function OwnerBookingsPage() {
                   <p className="text-16 text-muted-foreground">{EMPTY[value].body}</p>
                 </div>
               ) : (
-                <ul className="flex flex-col gap-10">
+                <RevealList className="flex flex-col gap-10">
                   {group(value).map((b) => (
                     <li key={b.id}>
                       <OwnerBookingCard booking={b} produce={produceName(b.produceTypeId)} />
                     </li>
                   ))}
-                </ul>
+                </RevealList>
               )}
             </TabsContent>
           ))}

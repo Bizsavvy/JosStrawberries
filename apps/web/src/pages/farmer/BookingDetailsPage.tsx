@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeftIcon, CheckIcon, CircleCheckIcon, CopyIcon, ThermometerIcon } from 'lucide-react';
+import { SuccessMoment } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -92,17 +93,22 @@ function Details({ booking }: { booking: Booking }) {
       </Button>
 
       {justPaid ? (
-        <div className="flex flex-col items-start gap-10">
-          <span className="flex size-72 items-center justify-center rounded-full bg-success-soft text-success-strong">
+        <SuccessMoment className="flex flex-col items-start gap-10">
+          <span
+            data-success-icon
+            className="flex size-72 items-center justify-center rounded-full bg-success-soft text-success-strong"
+          >
             <CircleCheckIcon aria-hidden="true" className="size-33" />
           </span>
-          <h1 className="text-26 font-bold">{booking.status === 'CONFIRMED' ? 'Booking confirmed' : 'Payment received'}</h1>
-          <p className="text-16 text-muted-foreground">
+          <h1 data-success-text className="text-26 font-bold">
+            {booking.status === 'CONFIRMED' ? 'Booking confirmed' : 'Payment received'}
+          </h1>
+          <p data-success-text className="text-16 text-muted-foreground">
             {booking.status === 'CONFIRMED'
               ? `${booking.unit.name} is ready for your produce. We sent your booking code to ${formatPhone(me.user.phone)}.`
               : `We sent your trip to ${booking.unit.ownerName}. We text you when they accept.`}
           </p>
-        </div>
+        </SuccessMoment>
       ) : (
         <div className="flex flex-col items-start gap-6">
           <h1 className="text-26 font-bold">{booking.unit.name}</h1>

@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardListIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -53,13 +54,13 @@ export function BookingsPage() {
             ) : groups[tab].length === 0 ? (
               <Empty tab={tab} />
             ) : (
-              <ul className="flex flex-col gap-10">
+              <RevealList className="flex flex-col gap-10">
                 {groups[tab].map((b) => (
                   <li key={b.id}>
                     <BookingCard booking={b} produce={produceName(b.produceTypeId)} />
                   </li>
                 ))}
-              </ul>
+              </RevealList>
             )}
           </TabsContent>
         ))}

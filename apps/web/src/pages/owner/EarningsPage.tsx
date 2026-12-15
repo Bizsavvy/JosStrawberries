@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheckIcon, CircleXIcon, ClockIcon, WalletIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -87,7 +88,7 @@ export function EarningsPage() {
             <p className="text-16 text-muted-foreground">We pay you when a booking completes: at check-out or after delivery.</p>
           </div>
         ) : (
-          <ul className="flex flex-col divide-y divide-border rounded-17 bg-surface px-17">
+          <RevealList className="flex flex-col divide-y divide-border rounded-17 bg-surface px-17">
             {payouts.data.data.map((p) => (
               <li key={p.id}>
                 <Link
@@ -105,7 +106,7 @@ export function EarningsPage() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </RevealList>
         )}
       </section>
     </OwnerPage>

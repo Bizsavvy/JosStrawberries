@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRightIcon, CircleCheckIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -109,7 +110,7 @@ export function OwnerHome() {
             <p className="text-16">Nothing needs you right now. New trip requests and today's arrivals show here.</p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-10">
+          <RevealList className="flex flex-col gap-10">
             {todo.map(({ booking: b, title, when }) => (
               <li key={b.id}>
                 <Link
@@ -133,7 +134,7 @@ export function OwnerHome() {
                 </Link>
               </li>
             ))}
-          </ul>
+          </RevealList>
         )}
         <Link
           to={ownerPaths.bookings}
@@ -158,7 +159,7 @@ export function OwnerHome() {
         {units.isPending ? (
           <Skeleton className="h-116 w-full rounded-17" />
         ) : units.data ? (
-          <ul className="flex flex-col divide-y divide-border rounded-17 bg-surface px-17">
+          <RevealList className="flex flex-col divide-y divide-border rounded-17 bg-surface px-17">
             {units.data.data.slice(0, 4).map((u) => (
               <li key={u.id} className="flex items-center justify-between gap-10 py-10">
                 <span className="flex min-w-0 flex-col">
@@ -170,7 +171,7 @@ export function OwnerHome() {
                 <StatusBadge look={unitStatusLook(u.status)} className="shrink-0" />
               </li>
             ))}
-          </ul>
+          </RevealList>
         ) : null}
       </section>
     </OwnerPage>

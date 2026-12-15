@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { PlusIcon, SnowflakeIcon, ThermometerIcon, TruckIcon } from 'lucide-react';
+import { RevealList } from '@/components/motion';
 import { StatusBadge } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,13 +50,13 @@ export function OwnerUnitsPage() {
           </Button>
         </div>
       ) : (
-        <ul className="flex flex-col gap-10">
+        <RevealList className="flex flex-col gap-10">
           {units.data.data.map((u) => (
             <li key={u.id}>
               <UnitCard unit={u} />
             </li>
           ))}
-        </ul>
+        </RevealList>
       )}
     </OwnerPage>
   );
