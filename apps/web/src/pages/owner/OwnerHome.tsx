@@ -69,7 +69,7 @@ export function OwnerHome() {
 
       <Link
         to={ownerPaths.earnings}
-        className="grid grid-cols-2 gap-10 rounded-17 bg-surface p-17 outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
+        className="grid grid-cols-2 gap-10 rounded-17 bg-surface p-17 press-card outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex flex-col gap-2">
           <span className="text-13 text-muted-foreground">Held for you</span>
@@ -114,7 +114,7 @@ export function OwnerHome() {
               <li key={b.id}>
                 <Link
                   to={ownerPaths.booking(b.id)}
-                  className="flex items-center gap-10 rounded-17 bg-surface p-17 outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center gap-10 rounded-17 bg-surface p-17 press-card outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="flex min-w-0 flex-1 flex-col gap-2">
                     <span className="text-16 font-semibold">{title}</span>

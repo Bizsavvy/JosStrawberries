@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 // Heights come from the scale: padding + line height.
 // default 10 + 24 + 10 = 44 (touch target), sm 6 + 20 + 6 = 32.
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-6 rounded-10 font-semibold whitespace-nowrap transition-colors outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-danger [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-20",
+  "group/button inline-flex shrink-0 items-center justify-center gap-6 rounded-10 font-semibold whitespace-nowrap press outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-danger [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-20",
   {
     variants: {
       variant: {

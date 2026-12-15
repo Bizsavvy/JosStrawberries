@@ -105,7 +105,7 @@ The header shows the role button (**Your bookings** or **Your business**) instea
   - **Flip**, for the tab bar capsule.
   - The `useGSAP` hook, so every animation is cleaned up when a screen closes.
 - **Press feedback stays in CSS** (item 1). It must show at the moment of the tap, before any script runs.
-- **Keep the download small.** GSAP with ScrollTrigger and Flip adds about 40 kB (gzip). All imports go through one file, `lib/motion.ts`, so the cost is paid once and is easy to measure.
+- **Keep the download small.** GSAP with ScrollTrigger adds 46 kB (gzip, measured 15 Dec: 212 kB to 258 kB); Flip adds a little more. All imports go through one file, `lib/motion.ts`, so the cost is paid once and is easy to measure.
 - **Content never depends on the script.** Elements start visible in the HTML. GSAP hides them only when it is about to animate them (`gsap.from`). If the script is slow or fails, people still see everything.
 - **Subtle stagger**: 0.06 s between items in a group, and at most 6 items stagger (0.3 s in total). Items after the sixth appear with the sixth.
 - **In view**: a block starts when its top passes 85% of the screen height (`start: 'top 85%'`). It plays once and does not reverse on scroll up.

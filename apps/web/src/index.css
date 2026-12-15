@@ -98,6 +98,42 @@
 
   /* Elevation, for floating layers only (sheets, menus, toasts, tab bar). */
   --shadow-float: 0 6px 27px -6px rgb(32 37 33 / 0.16), 0 1px 4px rgb(32 37 33 / 0.06);
+
+  /* Motion (DD-028, DD-031). GSAP uses the matching eases in lib/motion.ts. */
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Press feedback (DD-028): the control shrinks a little the moment it is
+   pressed, before the next screen has loaded. CSS, so no script delays it.
+   With reduced motion it keeps only the color change (DD-030). */
+@utility press {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-enter);
+  &:active {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+/* The same for cards that open something: a smaller shrink for a bigger surface. */
+@utility press-card {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-enter);
+  &:active {
+    scale: 0.98;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
 }
 
 /* Surfaces follow Material 3: the page is the lightest tone, and each

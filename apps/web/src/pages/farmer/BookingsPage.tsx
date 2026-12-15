@@ -79,7 +79,7 @@ function BookingCard({ booking: b, produce }: { booking: Booking; produce: strin
   return (
     <Link
       to={paths.booking(b.id)}
-      className="flex flex-col gap-6 rounded-17 bg-surface p-17 outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex flex-col gap-6 rounded-17 bg-surface p-17 press-card outline-none hover:bg-surface-high focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex items-start justify-between gap-10">
         <p className="text-16 font-semibold">{b.unit.name}</p>

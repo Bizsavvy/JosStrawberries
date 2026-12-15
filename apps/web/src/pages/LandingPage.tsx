@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -12,6 +12,7 @@ import {
   TruckIcon,
 } from 'lucide-react';
 import { api, unwrap } from '@/lib/api';
+import { useReveal } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { findPlace, PLACES } from '@/lib/places';
 import { Wordmark } from '@/components/Wordmark';
@@ -43,6 +44,8 @@ type UnitType = 'STATIONARY' | 'MOBILE';
 
 export function LandingPage() {
   const { hash } = useLocation();
+  // Blocks marked data-reveal come in as they scroll into view (DD-031).
+  const revealScope = useReveal<HTMLElement>();
   // Links from inside the app, such as Account > How it works, arrive with a hash.
   useEffect(() => {
     if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
@@ -51,7 +54,7 @@ export function LandingPage() {
   return (
     <>
       <LandingHeader />
-      <main>
+      <main ref={revealScope}>
         <Hero />
         <Problem />
         <TwoKinds />
@@ -67,16 +70,12 @@ export function LandingPage() {
 
 // ---------------------------------------------------------------- Layout
 
-function Container({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('mx-auto w-full max-w-[1208px] px-17 lg:px-44', className)}>{children}</div>;
+function Container({ className, ...props }: ComponentProps<'div'>) {
+  return <div className={cn('mx-auto w-full max-w-[1208px] px-17 lg:px-44', className)} {...props} />;
 }
 
-function SectionTitle({ id, className, children }: { id?: string; className?: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className={cn('text-26 font-bold lg:text-42', className)}>
-      {children}
-    </h2>
-  );
+function SectionTitle({ className, ...props }: ComponentProps<'h2'>) {
+  return <h2 className={cn('text-26 font-bold lg:text-42', className)} {...props} />;
 }
 
 function Photo({ sm, lg, alt, className, priority = false }: { sm: string; lg: string; alt: string; className?: string; priority?: boolean }) {
@@ -119,16 +118,18 @@ function Hero() {
       <Container className="grid gap-27 pt-17 pb-72 lg:grid-cols-2 lg:items-center lg:gap-72 lg:pt-27">
         <div className="flex flex-col gap-27">
           <div className="flex flex-col gap-17">
-            <h1 id="hero-title" className="text-42 font-bold lg:text-53">
+            <h1 id="hero-title" data-reveal="load" className="text-42 font-bold lg:text-53">
               Keep your harvest fresh until it sells
             </h1>
-            <p className="text-16 text-muted-foreground lg:text-20">
+            <p data-reveal="load" className="text-16 text-muted-foreground lg:text-20">
               Book a cold room near your farm, or a refrigerated vehicle to carry your produce to market. See the full
               price before you pay.
             </p>
           </div>
-          <SearchCard />
-          <p className="text-13 text-muted-foreground">
+          <div data-reveal="load">
+            <SearchCard />
+          </div>
+          <p data-reveal="load" className="text-13 text-muted-foreground">
             Own a cold room or a vehicle? <TextLink to={to.ownerSignUp}>List your unit</TextLink>
           </p>
         </div>
@@ -238,7 +239,7 @@ const trust = [
 function TrustRow() {
   return (
     <Container className="pb-72">
-      <ul className="grid gap-27 lg:grid-cols-3">
+      <ul data-reveal-children className="grid gap-27 lg:grid-cols-3">
         {trust.map(({ icon: Icon, title, body }) => (
           <li key={title} className="flex gap-17">
             <span className="flex size-44 shrink-0 items-center justify-center rounded-full bg-primary-soft">
@@ -260,7 +261,7 @@ function TrustRow() {
 function Problem() {
   return (
     <section aria-labelledby="problem-title" className="bg-surface">
-      <Container className="grid gap-17 py-72 lg:grid-cols-2 lg:gap-72 lg:py-116">
+      <Container data-reveal-children className="grid gap-17 py-72 lg:grid-cols-2 lg:gap-72 lg:py-116">
         <SectionTitle id="problem-title" className="lg:text-33">
           Fresh produce doesn’t wait
         </SectionTitle>
@@ -303,8 +304,10 @@ function TwoKinds() {
   return (
     <section aria-labelledby="kinds-title">
       <Container className="flex flex-col gap-27 py-72 lg:gap-44 lg:py-116">
-        <SectionTitle id="kinds-title">Two ways to keep it cold</SectionTitle>
-        <ul className="grid gap-17 lg:grid-cols-2 lg:gap-27">
+        <SectionTitle id="kinds-title" data-reveal>
+          Two ways to keep it cold
+        </SectionTitle>
+        <ul data-reveal-children className="grid gap-17 lg:grid-cols-2 lg:gap-27">
           {kinds.map(({ icon: Icon, title, body, price, link, type, photo }) => (
             <li key={title} className="overflow-hidden rounded-17">
               <Photo {...photo} className="aspect-[16/9]" />
@@ -351,7 +354,9 @@ function HowItWorks() {
   return (
     <section aria-labelledby="how-it-works" className="scroll-mt-17 bg-surface">
       <Container className="flex flex-col gap-27 py-72 lg:gap-44 lg:py-116">
-        <SectionTitle id="how-it-works">How it works</SectionTitle>
+        <SectionTitle id="how-it-works" data-reveal>
+          How it works
+        </SectionTitle>
         {/* Phones show one list at a time. Desktop shows both (DD-015). */}
         <ToggleGroup
           type="single"
@@ -359,6 +364,7 @@ function HowItWorks() {
           value={audience}
           onValueChange={(v) => v && setAudience(v as Audience)}
           aria-label="Show steps for"
+          data-reveal
           className="bg-surface-highest lg:hidden"
         >
           <ToggleGroupItem value="farmer">For farmers</ToggleGroupItem>
@@ -381,7 +387,7 @@ function HowItWorks() {
 
 function Steps({ items }: { items: { title: string; body: string }[] }) {
   return (
-    <ol className="flex flex-col">
+    <ol data-reveal-children className="flex flex-col">
       {items.map((step, i) => (
         <li key={step.title} className="relative flex gap-17 pb-27 last:pb-0">
           {i < items.length - 1 && (
@@ -408,7 +414,7 @@ function Steps({ items }: { items: { title: string; body: string }[] }) {
 function ExampleResult() {
   return (
     <section aria-labelledby="example-title">
-      <Container className="grid gap-27 py-72 lg:grid-cols-2 lg:items-center lg:gap-72 lg:py-116">
+      <Container data-reveal-children className="grid gap-27 py-72 lg:grid-cols-2 lg:items-center lg:gap-72 lg:py-116">
         <div className="flex flex-col gap-10">
           <SectionTitle id="example-title" className="lg:text-33">
             See the price before you book
@@ -453,7 +459,7 @@ function OwnerBand() {
   return (
     <section aria-labelledby="owner-title" className="bg-brand-800 text-white [&_:focus-visible]:outline-white">
       <Container className="grid gap-27 py-72 lg:grid-cols-2 lg:items-center lg:gap-72 lg:py-116">
-        <div className="flex flex-col gap-17">
+        <div data-reveal className="flex flex-col gap-17">
           <SectionTitle id="owner-title" className="lg:text-42">
             Own a cold room or a refrigerated vehicle?
           </SectionTitle>
@@ -463,7 +469,7 @@ function OwnerBand() {
           </p>
         </div>
         <div className="flex flex-col gap-27">
-          <ul className="flex flex-col gap-10">
+          <ul data-reveal-children className="flex flex-col gap-10">
             {ownerBenefits.map((b) => (
               <li key={b} className="flex items-center gap-10 text-16">
                 <CircleCheckIcon aria-hidden="true" className="size-20 shrink-0" />
@@ -471,7 +477,7 @@ function OwnerBand() {
               </li>
             ))}
           </ul>
-          <div className="flex flex-col items-center gap-10 lg:flex-row lg:gap-27">
+          <div data-reveal className="flex flex-col items-center gap-10 lg:flex-row lg:gap-27">
             <Button asChild variant="inverse" size="lg" className="lg:w-auto">
               <Link to={to.ownerSignUp}>
                 List your unit <ArrowRightIcon aria-hidden="true" />
@@ -514,7 +520,7 @@ function Waitlist() {
 
   return (
     <section aria-labelledby="waitlist-title">
-      <Container className="grid gap-27 py-72 lg:grid-cols-2 lg:gap-72 lg:py-116">
+      <Container data-reveal-children className="grid gap-27 py-72 lg:grid-cols-2 lg:gap-72 lg:py-116">
         <div className="flex flex-col gap-10">
           <SectionTitle id="waitlist-title" className="lg:text-33">
             Not ready to book yet?

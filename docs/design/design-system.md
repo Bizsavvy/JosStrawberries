@@ -164,7 +164,7 @@ Product components in `apps/web/src/components/`:
 | --- | --- |
 | `FloatingTabBar` | Phone navigation. A capsule with 3–4 destinations, inset 17 px from the edges. The active tab gets a white capsule and semibold label. An optional main action (for owners: **New booking** for a walk-in farmer) sits beside the bar as its own green circle. Pages that use it need `pb-116`. |
 | `StatusBadge` | Status pill with icon and words. |
-| `Wordmark` | Text wordmark with a strawberry dot, until a real logo exists. |
+| `Wordmark` | The letters **JSG**, bold, 20 px, until a real logo exists. Screen readers hear "Jos Strawberries and Grains". |
 
 ### Adding a shadcn component
 

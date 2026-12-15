@@ -134,7 +134,7 @@ function ColdRoomCard({ result, href }: { result: StationarySearchResult; href: 
   return (
     <Link
       to={href}
-      className="block overflow-hidden rounded-17 bg-surface transition-colors hover:bg-surface-high"
+      className="block overflow-hidden rounded-17 bg-surface press-card hover:bg-surface-high"
     >
       <UnitPhoto src={unit.photos[0]} className="aspect-[2/1]" />
       <div className="flex flex-col gap-10 p-17">
