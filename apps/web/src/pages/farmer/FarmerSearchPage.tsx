@@ -12,6 +12,7 @@ import { addDays, daysBetween, formatDay, todayInLagos } from '@/lib/format';
 import { PLACES, findPlace } from '@/lib/places';
 import { FarmerPage } from './FarmerLayout';
 import { paths, produceTypesQuery, searchToParams } from './coldRoomSearch';
+import { TripSearchForm } from './TripSearchForm';
 
 type UnitType = 'STATIONARY' | 'MOBILE';
 type Errors = Partial<Record<'place' | 'kg' | 'from' | 'to', string>>;
@@ -93,7 +94,7 @@ export function FarmerSearchPage() {
   return (
     <FarmerPage withTabBar>
       <div className="flex flex-col gap-6">
-        <h1 className="text-26 font-bold">Find cold storage</h1>
+        <h1 className="text-26 font-bold">{unitType === 'MOBILE' ? 'Book a cold vehicle' : 'Find cold storage'}</h1>
         <p className="text-16 text-muted-foreground">
           Store your produce near your farm, or book a vehicle to carry it to market.
         </p>
@@ -116,10 +117,7 @@ export function FarmerSearchPage() {
         </ToggleGroup>
 
         {unitType === 'MOBILE' ? (
-          <div role="status" className="flex flex-col gap-4 rounded-10 bg-field p-17">
-            <p className="text-16 font-semibold">Vehicle booking is coming soon</p>
-            <p className="text-13 text-muted-foreground">For now, you can find a cold room near your farm.</p>
-          </div>
+          <TripSearchForm />
         ) : (
           <form onSubmit={onSubmit} noValidate className="flex flex-col gap-17" aria-label="Find a cold room">
             <Field data-invalid={!!errors.place || undefined}>

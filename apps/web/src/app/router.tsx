@@ -7,6 +7,8 @@ import { Navigate } from 'react-router';
 import { FarmerComingSoon, FarmerLayout } from '../pages/farmer/FarmerLayout';
 import { FarmerSearchPage } from '../pages/farmer/FarmerSearchPage';
 import { ColdRoomResultsPage } from '../pages/farmer/ColdRoomResultsPage';
+import { VehicleResultsPage } from '../pages/farmer/VehicleResultsPage';
+import { TripReviewPage } from '../pages/farmer/TripReviewPage';
 import { UnitDetailsPage } from '../pages/farmer/UnitDetailsPage';
 import { FarmerGate } from '../pages/farmer/FarmerGate';
 import { BookReviewPage } from '../pages/farmer/BookReviewPage';
@@ -50,6 +52,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="search" replace /> },
           { path: 'search', element: <FarmerSearchPage /> },
           { path: 'search/cold-rooms', element: <ColdRoomResultsPage /> },
+          { path: 'search/vehicles', element: <VehicleResultsPage /> },
           { path: 'units/:id', element: <UnitDetailsPage /> },
           { path: 'account', element: <FarmerComingSoon title="Account" /> },
           // Booking needs a farmer who is logged in.
@@ -57,6 +60,7 @@ export const router = createBrowserRouter([
             element: <FarmerGate />,
             children: [
               { path: 'book/:unitId', element: <BookReviewPage /> },
+              { path: 'book-trip/:unitId', element: <TripReviewPage /> },
               { path: 'bookings', element: <BookingsPage /> },
               { path: 'bookings/:id', element: <BookingDetailsPage /> },
               { path: 'bookings/:id/payment-return', element: <PaymentReturnPage /> },
