@@ -5,7 +5,8 @@ import { bookings, ownerProfiles, payments, units, users } from './data';
 // demo checkout page. We keep a copy in this tab's sessionStorage instead.
 // Close the tab to start again from the seed data.
 
-const KEY = 'jsg.mockDb';
+// Bump the version when the seed data in data.ts changes, so tabs drop old saved data.
+const KEY = 'jsg.mockDb.v2';
 const tables = { users, ownerProfiles, units, bookings };
 
 /** Puts the saved rows back into the seed arrays, in place. */

@@ -32,12 +32,15 @@ export interface StatusLook {
 export function bookingStatusLook(
   status: BookingStatus,
   unitType: 'STATIONARY' | 'MOBILE' = 'STATIONARY',
+  viewer: 'farmer' | 'owner' = 'farmer',
 ): StatusLook {
   switch (status) {
     case 'PENDING_PAYMENT':
       return { label: 'Waiting for payment', tone: 'warning', icon: ClockIcon };
     case 'AWAITING_OWNER':
-      return { label: 'Waiting for owner', tone: 'info', icon: HourglassIcon };
+      return viewer === 'owner'
+        ? { label: 'Waiting for you', tone: 'warning', icon: HourglassIcon }
+        : { label: 'Waiting for owner', tone: 'info', icon: HourglassIcon };
     case 'CONFIRMED':
       return { label: 'Confirmed', tone: 'brand', icon: CircleCheckIcon };
     case 'IN_PROGRESS':
@@ -49,7 +52,7 @@ export function bookingStatusLook(
     case 'CANCELLED':
       return { label: 'Cancelled', tone: 'neutral', icon: CircleSlashIcon };
     case 'REJECTED':
-      return { label: 'Declined by owner', tone: 'danger', icon: CircleXIcon };
+      return { label: viewer === 'owner' ? 'You declined' : 'Declined by owner', tone: 'danger', icon: CircleXIcon };
     case 'EXPIRED':
       return { label: 'Expired', tone: 'neutral', icon: TimerOffIcon };
   }

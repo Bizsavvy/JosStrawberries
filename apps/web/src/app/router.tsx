@@ -16,6 +16,12 @@ import { PaymentReturnPage } from '../pages/farmer/PaymentReturnPage';
 import { DemoCheckoutPage } from '../pages/DemoCheckoutPage';
 import { env } from '../lib/env';
 import { OwnerHome } from '../pages/owner/OwnerHome';
+import { OwnerLayout } from '../pages/owner/OwnerLayout';
+import { OwnerBookingsPage } from '../pages/owner/OwnerBookingsPage';
+import { OwnerBookingDetailsPage } from '../pages/owner/OwnerBookingDetailsPage';
+import { CheckInPage } from '../pages/owner/CheckInPage';
+import { OwnerUnitsPage } from '../pages/owner/OwnerUnitsPage';
+import { EarningsPage } from '../pages/owner/EarningsPage';
 import { OwnerGate } from '../pages/owner/onboarding/OnboardingPage';
 import { BusinessStep, UnitTypesStep } from '../pages/owner/onboarding/ProfileSteps';
 import { PayoutStep } from '../pages/owner/onboarding/PayoutStep';
@@ -77,9 +83,17 @@ export const router = createBrowserRouter([
           { path: 'onboarding/first-unit', element: <UnitFormPage mode="onboarding" /> },
           { path: 'units/new', element: <UnitFormPage mode="new" /> },
           { path: 'units/:id/in-review', element: <InReviewPage /> },
+          // The owner area after onboarding, with the floating tab bar.
           {
-            element: <AreaLayout area="Owner" />,
-            children: [{ index: true, element: <OwnerHome /> }],
+            element: <OwnerLayout />,
+            children: [
+              { index: true, element: <OwnerHome /> },
+              { path: 'bookings', element: <OwnerBookingsPage /> },
+              { path: 'bookings/:id', element: <OwnerBookingDetailsPage /> },
+              { path: 'check-in', element: <CheckInPage /> },
+              { path: 'units', element: <OwnerUnitsPage /> },
+              { path: 'earnings', element: <EarningsPage /> },
+            ],
           },
         ],
       },

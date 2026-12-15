@@ -290,7 +290,9 @@ export const bookings: Booking[] = [
     // Relative, so the demo always has a booking that still waits for payment.
     expiresAt: new Date(Date.now() + 12 * 60_000).toISOString(),
   }),
-  tripBooking(2, 'SG-3M8QD', 'AWAITING_OWNER', van1, grace, 800, { expiresAt: '2026-12-14T08:35:00Z' }),
+  tripBooking(2, 'SG-3M8QD', 'AWAITING_OWNER', van1, grace, 800, {
+    expiresAt: new Date(Date.now() + 25 * 60_000).toISOString(),
+  }),
   stationaryBooking(3, 'SG-5T1WX', 'CONFIRMED', coldRoomB, ibrahim, 1200, '2026-12-15', '2026-12-29'),
   tripBooking(4, 'SG-9H4LC', 'IN_PROGRESS', van1, musa, 1000, {
     mobile: {
@@ -316,6 +318,17 @@ export const bookings: Booking[] = [
   }),
   tripBooking(7, 'SG-4F7JY', 'REJECTED', van2, ibrahim, 1400, { cancelReason: 'Van booked for maintenance' }),
   stationaryBooking(8, 'SG-6P3GA', 'EXPIRED', wuseStore, grace, 600, '2026-12-12', '2026-12-15'),
+  // Gives Amina (Plateau Cold Hub) a finished booking, so her earnings are not empty.
+  stationaryBooking(9, 'SG-1A8MD', 'COMPLETED', coldRoomA, ruth, 800, '2026-12-02', '2026-12-09', {
+    stationary: {
+      startDate: '2026-12-02',
+      endDate: '2026-12-09',
+      days: 7,
+      checkedInAt: '2026-12-02T08:40:00Z',
+      checkedOutAt: '2026-12-09T16:20:00Z',
+    },
+    updatedAt: '2026-12-09T16:20:00Z',
+  }),
 ];
 
 // ---------------------------------------------------------------- Payments
