@@ -29,6 +29,11 @@ export const ownerPaths = {
   newUnit: '/owner/units/new',
   inReview: (unitId: string) => `/owner/units/${unitId}/in-review`,
   home: '/owner',
+  bookings: '/owner/bookings',
+  booking: (id: string) => `/owner/bookings/${id}`,
+  checkIn: '/owner/check-in',
+  units: '/owner/units',
+  earnings: '/owner/earnings',
 };
 
 /** Where an owner should go next, from their onboarding progress. */

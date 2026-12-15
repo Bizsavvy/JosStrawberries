@@ -67,6 +67,22 @@ const isLive = (unit: Unit) =>
 /** Owner routes act as the logged-in owner, or as Amina when nobody is logged in. */
 const ownerOf = (request: Request) => currentUser(request) ?? seedUsers.amina;
 
+const ownUnitIds = (request: Request) => {
+  const owner = ownerOf(request);
+  return new Set(units.filter((u) => u.ownerId === owner.id).map((u) => u.id));
+};
+
+/** A booking on one of the owner's units, or undefined. */
+const ownBooking = (request: Request, id: unknown) =>
+  bookings.find((b) => b.id === id && ownUnitIds(request).has(b.unit.id));
+
+const ngn = (amount: number) => ({ amount, currency: 'NGN' as const });
+
+/** Changes a booking in place and stamps updatedAt. */
+function update(booking: Booking, changes: Partial<Booking>) {
+  return Object.assign(booking, changes, { updatedAt: new Date().toISOString() });
+}
+
 // Uploaded photos stay in the browser as blob URLs, like a fake CDN.
 const uploaded = new Map<string, Blob>();
 
@@ -505,18 +521,18 @@ export const handlers = [
 
   // Declared before /owner/bookings/:id, the same as in NestJS.
   http.get(url('/owner/bookings/lookup'), ({ request }) => {
-    const code = new URL(request.url).searchParams.get('code');
-    const booking = bookings.find((b) => b.code === code);
-    return booking ? HttpResponse.json(booking) : notFound();
+    const code = new URL(request.url).searchParams.get('code')?.trim().toUpperCase();
+    const own = ownUnitIds(request);
+    const booking = bookings.find((b) => b.code === code && own.has(b.unit.id));
+    return booking ? HttpResponse.json(expireIfLate(booking)) : notFound();
   }),
 
   http.get(url('/owner/bookings'), ({ request }) => {
-    const owner = currentUser(request) ?? seedUsers.amina;
     const q = new URL(request.url).searchParams;
-    const ownUnitIds = new Set(units.filter((u) => u.ownerId === owner.id).map((u) => u.id));
-    const list = bookings.filter(
+    const own = ownUnitIds(request);
+    const list = bookings.map(expireIfLate).filter(
       (b) =>
-        ownUnitIds.has(b.unit.id) &&
+        own.has(b.unit.id) &&
         (!q.get('unitId') || b.unit.id === q.get('unitId')) &&
         (!q.get('type') || b.type === q.get('type')) &&
         (!q.get('status') || b.status === q.get('status')),
@@ -524,9 +540,121 @@ export const handlers = [
     return HttpResponse.json(paged(request, list));
   }),
 
-  http.get(url('/owner/bookings/:id'), ({ params }) => {
-    const booking = bookings.find((b) => b.id === params.id);
-    return booking ? HttpResponse.json(booking) : notFound();
+  http.get(url('/owner/bookings/:id'), ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    return booking ? HttpResponse.json(expireIfLate(booking)) : notFound();
+  }),
+
+  http.post(url('/owner/bookings/:id/accept'), ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    if (!booking) return notFound();
+    if (booking.status !== 'AWAITING_OWNER') return fail(409, 'CONFLICT', 'This trip is not waiting for you.');
+    return HttpResponse.json(update(booking, { status: 'CONFIRMED', expiresAt: undefined }));
+  }),
+
+  http.post(url('/owner/bookings/:id/reject'), async ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    if (!booking) return notFound();
+    if (booking.status !== 'AWAITING_OWNER') return fail(409, 'CONFLICT', 'This trip is not waiting for you.');
+    const { reason } = (await request.json()) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Check the details.', [{ field: 'reason', message: 'Tell the farmer why.' }]);
+    }
+    return HttpResponse.json(
+      update(booking, {
+        status: 'REJECTED',
+        expiresAt: undefined,
+        cancelReason: reason.trim(),
+        payment: { ...booking.payment, status: 'REFUNDED' },
+      }),
+    );
+  }),
+
+  http.post(url('/owner/bookings/:id/check-in'), async ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    if (!booking) return notFound();
+    if (booking.type !== 'STATIONARY' || booking.status !== 'CONFIRMED') {
+      return fail(409, 'CONFLICT', 'This booking cannot be checked in.');
+    }
+    const { code } = (await request.json()) as { code: string };
+    if (code?.trim().toUpperCase() !== booking.code) {
+      return fail(422, 'VALIDATION_FAILED', 'Check the code.', [{ field: 'code', message: 'This code does not match the booking.' }]);
+    }
+    return HttpResponse.json(
+      update(booking, { status: 'IN_PROGRESS', stationary: { ...booking.stationary!, checkedInAt: new Date().toISOString() } }),
+    );
+  }),
+
+  http.post(url('/owner/bookings/:id/check-out'), ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    if (!booking) return notFound();
+    if (booking.type !== 'STATIONARY' || booking.status !== 'IN_PROGRESS') {
+      return fail(409, 'CONFLICT', 'This booking is not checked in.');
+    }
+    return HttpResponse.json(
+      update(booking, {
+        status: 'COMPLETED',
+        stationary: { ...booking.stationary!, checkedOutAt: new Date().toISOString() },
+        payment: { ...booking.payment, status: 'RELEASED' },
+      }),
+    );
+  }),
+
+  http.post(url('/owner/bookings/:id/trip-stage'), async ({ params, request }) => {
+    const booking = ownBooking(request, params.id);
+    if (!booking) return notFound();
+    const { stage } = (await request.json()) as { stage: NonNullable<NonNullable<Booking['mobile']>['stage']> };
+    const order = ['EN_ROUTE_TO_PICKUP', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'];
+    const current = booking.mobile?.stage ? order.indexOf(booking.mobile.stage) : -1;
+    const open = booking.status === 'CONFIRMED' || booking.status === 'IN_PROGRESS';
+    if (booking.type !== 'MOBILE' || !open || order.indexOf(stage) <= current) {
+      return fail(409, 'CONFLICT', 'This trip cannot move to that stage.');
+    }
+    const now = new Date().toISOString();
+    return HttpResponse.json(
+      update(booking, {
+        status: stage === 'EN_ROUTE_TO_PICKUP' ? booking.status : 'IN_PROGRESS',
+        mobile: { ...booking.mobile!, stage, stageUpdatedAt: now, ...(stage === 'DELIVERED' ? { deliveredAt: now } : {}) },
+      }),
+    );
+  }),
+
+  // Earnings: worked out from the owner's bookings, as the backend would.
+  http.get(url('/owner/earnings'), ({ request }) => {
+    const own = ownUnitIds(request);
+    const mine = bookings.filter((b) => own.has(b.unit.id));
+    const sum = (list: Booking[], pick: (b: Booking) => number) => ngn(list.reduce((t, b) => t + pick(b), 0));
+    const held = mine.filter((b) => b.payment.status === 'HELD');
+    const released = mine.filter((b) => b.payment.status === 'RELEASED');
+    const month = new Date().toISOString().slice(0, 7);
+    const thisMonth = released.filter((b) => b.updatedAt.startsWith(month));
+    return HttpResponse.json({
+      held: sum(held, (b) => b.price.ownerPayout!.amount),
+      paidOut: sum(released, (b) => b.price.ownerPayout!.amount),
+      commission: sum(released, (b) => b.price.commission!.amount),
+      thisMonth: { bookings: thisMonth.length, paidOut: sum(thisMonth, (b) => b.price.ownerPayout!.amount) },
+    });
+  }),
+
+  // One payout per completed booking. It shows as PENDING for its first hour.
+  http.get(url('/owner/payouts'), ({ request }) => {
+    const own = ownUnitIds(request);
+    const payouts = bookings
+      .filter((b) => own.has(b.unit.id) && b.payment.status === 'RELEASED')
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((b) => {
+        const paid = Date.now() - Date.parse(b.updatedAt) > 60 * 60_000;
+        return {
+          id: `${b.id.slice(0, -4)}9${b.id.slice(-3)}`,
+          bookingId: b.id,
+          bookingCode: b.code,
+          amount: b.price.ownerPayout!,
+          commission: b.price.commission!,
+          status: paid ? ('PAID' as const) : ('PENDING' as const),
+          ...(paid ? { paidAt: new Date(Date.parse(b.updatedAt) + 60 * 60_000).toISOString() } : {}),
+        };
+      });
+    return HttpResponse.json(paged(request, payouts));
   }),
 
   // Admin ---------------------------------------------------------------
