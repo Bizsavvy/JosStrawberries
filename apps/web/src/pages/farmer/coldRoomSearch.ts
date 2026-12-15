@@ -62,6 +62,11 @@ export const paths = {
   search: '/farmer/search',
   results: '/farmer/search/cold-rooms',
   unit: (id: string) => `/farmer/units/${id}`,
+  /** Review and pay. Carries the search in the URL, like the details screen. */
+  book: (unitId: string) => `/farmer/book/${unitId}`,
+  bookings: '/farmer/bookings',
+  booking: (id: string) => `/farmer/bookings/${id}`,
+  paymentReturn: (id: string) => `/farmer/bookings/${id}/payment-return`,
   logIn: '/login',
 };
 

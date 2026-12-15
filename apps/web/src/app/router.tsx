@@ -8,6 +8,13 @@ import { FarmerComingSoon, FarmerLayout } from '../pages/farmer/FarmerLayout';
 import { FarmerSearchPage } from '../pages/farmer/FarmerSearchPage';
 import { ColdRoomResultsPage } from '../pages/farmer/ColdRoomResultsPage';
 import { UnitDetailsPage } from '../pages/farmer/UnitDetailsPage';
+import { FarmerGate } from '../pages/farmer/FarmerGate';
+import { BookReviewPage } from '../pages/farmer/BookReviewPage';
+import { BookingsPage } from '../pages/farmer/BookingsPage';
+import { BookingDetailsPage } from '../pages/farmer/BookingDetailsPage';
+import { PaymentReturnPage } from '../pages/farmer/PaymentReturnPage';
+import { DemoCheckoutPage } from '../pages/DemoCheckoutPage';
+import { env } from '../lib/env';
 import { OwnerHome } from '../pages/owner/OwnerHome';
 import { OwnerGate } from '../pages/owner/onboarding/OnboardingPage';
 import { BusinessStep, UnitTypesStep } from '../pages/owner/onboarding/ProfileSteps';
@@ -38,10 +45,21 @@ export const router = createBrowserRouter([
           { path: 'search', element: <FarmerSearchPage /> },
           { path: 'search/cold-rooms', element: <ColdRoomResultsPage /> },
           { path: 'units/:id', element: <UnitDetailsPage /> },
-          { path: 'bookings', element: <FarmerComingSoon title="Bookings" /> },
           { path: 'account', element: <FarmerComingSoon title="Account" /> },
+          // Booking needs a farmer who is logged in.
+          {
+            element: <FarmerGate />,
+            children: [
+              { path: 'book/:unitId', element: <BookReviewPage /> },
+              { path: 'bookings', element: <BookingsPage /> },
+              { path: 'bookings/:id', element: <BookingDetailsPage /> },
+              { path: 'bookings/:id/payment-return', element: <PaymentReturnPage /> },
+            ],
+          },
         ],
       },
+      // Mock mode only: stands in for the payment provider's checkout page.
+      ...(env.useMocks ? [{ path: '/demo-checkout', element: <DemoCheckoutPage /> }] : []),
       // Accounts. Owners sign up into onboarding; farmers come back to where they were (?next=).
       { path: '/login', element: <LogInPage /> },
       { path: '/sign-up', element: <SignUpPage role="FARMER" /> },
