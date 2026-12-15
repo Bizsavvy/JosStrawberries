@@ -16,6 +16,7 @@ import {
   daysBetween,
   distanceKm,
   ownerProfiles,
+  payments,
   priceStationary,
   priceTrip,
   produceTypes,
@@ -70,6 +71,34 @@ const ownerOf = (request: Request) => currentUser(request) ?? seedUsers.amina;
 const uploaded = new Map<string, Blob>();
 
 const OPEN_STATUSES: Booking['status'][] = ['PENDING_PAYMENT', 'AWAITING_OWNER', 'CONFIRMED', 'IN_PROGRESS'];
+
+const minutesFromNow = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+
+/** Booking codes skip letters and digits that look alike (0/O, 1/I/L). */
+function newCode(prefix: string, length: number) {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  return `${prefix}-${Array.from({ length }, () => chars[Math.floor(Math.random() * chars.length)]).join('')}`;
+}
+
+/** The backend expires unpaid bookings after 15 minutes. The mock does it when a booking is read. */
+function expireIfLate(booking: Booking) {
+  if (booking.status === 'PENDING_PAYMENT' && booking.expiresAt && Date.parse(booking.expiresAt) < Date.now()) {
+    Object.assign(booking, { status: 'EXPIRED', expiresAt: undefined, updatedAt: new Date().toISOString() });
+  }
+  return booking;
+}
+
+
+/** What the payment webhook does: the money is held and the booking moves on. */
+function markPaid(booking: Booking) {
+  const paidAt = new Date().toISOString();
+  Object.assign(booking, {
+    status: booking.type === 'MOBILE' ? 'AWAITING_OWNER' : 'CONFIRMED',
+    expiresAt: booking.type === 'MOBILE' ? minutesFromNow(30) : undefined,
+    payment: { ...booking.payment, status: 'HELD', paidAt },
+    updatedAt: paidAt,
+  });
+}
 
 // ---------------------------------------------------------------- Handlers
 
@@ -225,13 +254,162 @@ export const handlers = [
   http.get(url('/bookings'), ({ request }) => {
     const farmer = currentUser(request) ?? seedUsers.musa;
     const status = new URL(request.url).searchParams.get('status');
-    const mine = bookings.filter((b) => b.farmer.id === farmer.id && (!status || b.status === status));
+    const mine = bookings.map(expireIfLate).filter((b) => b.farmer.id === farmer.id && (!status || b.status === status));
     return HttpResponse.json(paged(request, mine.map(forFarmer)));
   }),
 
   http.get(url('/bookings/:id'), ({ params }) => {
     const booking = bookings.find((b) => b.id === params.id);
-    return booking ? HttpResponse.json(forFarmer(booking)) : notFound();
+    return booking ? HttpResponse.json(forFarmer(expireIfLate(booking))) : notFound();
+  }),
+
+  http.post(url('/bookings'), async ({ request }) => {
+    const body = (await request.json()) as {
+      unitId: string;
+      produceTypeId: string;
+      quantityKg: number;
+      startDate?: string;
+      endDate?: string;
+      pickupAt?: string;
+      pickup?: NonNullable<Booking['mobile']>['pickup'];
+      dropoff?: NonNullable<Booking['mobile']>['dropoff'];
+    };
+    const unit = units.find((u) => u.id === body.unitId);
+    if (!unit || !isLive(unit)) return notFound();
+    if (!(body.quantityKg > 0)) {
+      return fail(422, 'VALIDATION_FAILED', 'Check the booking details.', [{ field: 'quantityKg', message: 'Enter an amount above 0 kg.' }]);
+    }
+    if (body.quantityKg > unit.capacityKg) {
+      return fail(409, 'CONFLICT', 'This unit does not have enough free space for your booking.');
+    }
+    const farmer = currentUser(request) ?? seedUsers.musa;
+    const now = new Date().toISOString();
+    let details: Pick<Booking, 'stationary' | 'mobile' | 'price'>;
+    if (unit.type === 'STATIONARY') {
+      if (!body.startDate || !body.endDate || daysBetween(body.startDate, body.endDate) < 1) {
+        return fail(422, 'VALIDATION_FAILED', 'Check the booking details.', [{ field: 'endDate', message: 'Choose dates at least 1 day apart.' }]);
+      }
+      const days = daysBetween(body.startDate, body.endDate);
+      details = {
+        stationary: { startDate: body.startDate, endDate: body.endDate, days },
+        price: priceStationary(unit, body.quantityKg, days),
+      };
+    } else {
+      if (!body.pickup || !body.dropoff || !body.pickupAt) {
+        return fail(422, 'VALIDATION_FAILED', 'Check the booking details.', [{ field: 'pickup', message: 'Enter the pickup and drop-off places.' }]);
+      }
+      const km = distanceKm(body.pickup, body.dropoff);
+      details = {
+        mobile: { pickup: body.pickup, dropoff: body.dropoff, pickupAt: body.pickupAt, distanceKm: km },
+        price: priceTrip(unit, km),
+      };
+    }
+    const booking: Booking = {
+      id: crypto.randomUUID(),
+      code: newCode('SG', 5),
+      type: unit.type,
+      status: 'PENDING_PAYMENT',
+      unit: { id: unit.id, name: unit.name, type: unit.type, ownerName: unit.ownerName },
+      farmer: { id: farmer.id, fullName: farmer.fullName, phone: farmer.phone },
+      createdBy: 'FARMER',
+      produceTypeId: body.produceTypeId,
+      quantityKg: body.quantityKg,
+      ...details,
+      payment: { status: 'UNPAID', method: 'ONLINE' },
+      expiresAt: minutesFromNow(15),
+      createdAt: now,
+      updatedAt: now,
+    };
+    bookings.unshift(booking);
+    return HttpResponse.json(forFarmer(booking), { status: 201 });
+  }),
+
+  http.post(url('/bookings/:id/cancel'), async ({ params, request }) => {
+    const booking = bookings.find((b) => b.id === params.id);
+    if (!booking) return notFound();
+    if (!['PENDING_PAYMENT', 'AWAITING_OWNER', 'CONFIRMED'].includes(expireIfLate(booking).status)) {
+      return fail(409, 'CONFLICT', 'This booking can no longer be cancelled.');
+    }
+    const body = (await request.json().catch(() => ({}))) as { reason?: string };
+    const paid = booking.payment.status === 'HELD';
+    Object.assign(booking, {
+      status: 'CANCELLED',
+      expiresAt: undefined,
+      cancelReason: body.reason,
+      payment: { ...booking.payment, status: paid ? 'REFUNDED' : booking.payment.status },
+      updatedAt: new Date().toISOString(),
+    });
+    return HttpResponse.json(forFarmer(booking));
+  }),
+
+  http.post(url('/bookings/:id/confirm-delivery'), ({ params }) => {
+    const booking = bookings.find((b) => b.id === params.id);
+    if (!booking) return notFound();
+    if (booking.type !== 'MOBILE' || booking.status !== 'IN_PROGRESS') {
+      return fail(409, 'CONFLICT', 'This trip is not on the way.');
+    }
+    Object.assign(booking, {
+      status: 'COMPLETED',
+      payment: { ...booking.payment, status: 'RELEASED' },
+      updatedAt: new Date().toISOString(),
+    });
+    return HttpResponse.json(forFarmer(booking));
+  }),
+
+  // Payments (simulated until Bachs) ----------------------------------------
+  http.post(url('/bookings/:id/pay'), async ({ params, request }) => {
+    const booking = bookings.find((b) => b.id === params.id);
+    if (!booking) return notFound();
+    if (expireIfLate(booking).status !== 'PENDING_PAYMENT') {
+      return fail(409, 'CONFLICT', 'This booking is not waiting for payment.');
+    }
+    const { callbackUrl } = (await request.json()) as { callbackUrl: string };
+    const reference = newCode('SGP', 6);
+    payments.set(reference, { bookingId: booking.id, callbackUrl, outcome: 'PENDING' });
+    return HttpResponse.json({ reference, checkoutUrl: `${window.location.origin}/demo-checkout?reference=${reference}` });
+  }),
+
+  http.post(url('/payments/verify'), async ({ request }) => {
+    const { reference } = (await request.json()) as { reference: string };
+    const payment = payments.get(reference);
+    const booking = payment && bookings.find((b) => b.id === payment.bookingId);
+    if (!payment || !booking) return notFound();
+    if (payment.outcome === 'PAID' && booking.payment.status === 'UNPAID') markPaid(booking);
+    const status = payment.outcome === 'PAID' ? booking.payment.status : payment.outcome === 'FAILED' ? 'FAILED' : 'UNPAID';
+    return HttpResponse.json({ status, booking: forFarmer(expireIfLate(booking)) });
+  }),
+
+  // Mock only: the demo checkout page reads and settles a payment here.
+  http.get(url('/__demo/checkout/:reference'), ({ params }) => {
+    const payment = payments.get(String(params.reference));
+    const booking = payment && bookings.find((b) => b.id === payment.bookingId);
+    if (!payment || !booking) return notFound();
+    return HttpResponse.json({ amount: booking.price.total, unitName: booking.unit.name, code: booking.code, callbackUrl: payment.callbackUrl });
+  }),
+
+  http.post(url('/__demo/checkout/:reference'), async ({ params, request }) => {
+    const payment = payments.get(String(params.reference));
+    if (!payment) return notFound();
+    const { outcome } = (await request.json()) as { outcome: 'PAID' | 'FAILED' | 'PENDING' };
+    payment.outcome = outcome;
+    return HttpResponse.json({ callbackUrl: payment.callbackUrl });
+  }),
+
+  // Readings: the latest sensor reading for a unit the farmer has booked.
+  http.get(url('/units/:id/readings/latest'), ({ params }) => {
+    const unit = units.find((u) => u.id === params.id);
+    if (!unit) return notFound();
+    if (!unit.deviceId) return HttpResponse.json({ unitId: unit.id, hasDevice: false });
+    const recordedAt = new Date(Date.now() - 2 * 60_000).toISOString();
+    // Inside the demo's safe ranges: tomato in cold rooms (10–13 °C), leafy greens in vans (0–4 °C).
+    const temperatureC = unit.type === 'MOBILE' ? 3.1 : 11.2;
+    return HttpResponse.json({
+      unitId: unit.id,
+      hasDevice: true,
+      online: true,
+      lastSeenAt: recordedAt,
+      reading: { deviceId: unit.deviceId, unitId: unit.id, recordedAt, temperatureC, humidityPct: 88, airQuality: 42, coPpm: 3 },
+    });
   }),
 
   // Owner ---------------------------------------------------------------

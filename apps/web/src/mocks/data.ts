@@ -287,7 +287,8 @@ function tripBooking(
 
 export const bookings: Booking[] = [
   stationaryBooking(1, 'SG-7K2P9', 'PENDING_PAYMENT', coldRoomA, musa, 500, '2026-12-16', '2026-12-23', {
-    expiresAt: '2026-12-14T08:15:00Z',
+    // Relative, so the demo always has a booking that still waits for payment.
+    expiresAt: new Date(Date.now() + 12 * 60_000).toISOString(),
   }),
   tripBooking(2, 'SG-3M8QD', 'AWAITING_OWNER', van1, grace, 800, { expiresAt: '2026-12-14T08:35:00Z' }),
   stationaryBooking(3, 'SG-5T1WX', 'CONFIRMED', coldRoomB, ibrahim, 1200, '2026-12-15', '2026-12-29'),
@@ -316,3 +317,11 @@ export const bookings: Booking[] = [
   tripBooking(7, 'SG-4F7JY', 'REJECTED', van2, ibrahim, 1400, { cancelReason: 'Van booked for maintenance' }),
   stationaryBooking(8, 'SG-6P3GA', 'EXPIRED', wuseStore, grace, 600, '2026-12-12', '2026-12-15'),
 ];
+
+// ---------------------------------------------------------------- Payments
+
+/**
+ * Simulated checkout (docs/api-contract.md, Payments): reference → payment.
+ * The demo checkout page sets the outcome, as the provider would.
+ */
+export const payments = new Map<string, { bookingId: string; callbackUrl: string; outcome: 'PENDING' | 'PAID' | 'FAILED' }>();

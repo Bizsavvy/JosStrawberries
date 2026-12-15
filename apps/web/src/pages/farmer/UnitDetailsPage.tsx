@@ -76,7 +76,8 @@ function Details({ unit, search, backHref }: { unit: Unit; search: ColdRoomSearc
           total: { amount: search.kg * days * rate.amount, currency: rate.currency } satisfies Money,
         }
       : null;
-  const bookHref = `${paths.logIn}?next=${encodeURIComponent(`${paths.unit(unit.id)}?${search ? searchToParams(search) : ''}`)}`;
+  // Logged-out farmers go through log-in and come back to this review screen.
+  const bookHref = search ? `${paths.book(unit.id)}?${searchToParams(search)}` : paths.search;
   const location = unit.stationary?.location;
 
   return (
