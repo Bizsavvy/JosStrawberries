@@ -14,6 +14,7 @@
     "contract:types": "npm run types -w packages/contract",
     "web:dev": "npm run dev -w apps/web",
     "web:build": "npm run build -w apps/web",
+    "web:build:demo": "npm run build:demo -w apps/web",
     "web:preview": "npm run preview -w apps/web",
     "web:typecheck": "npm run typecheck -w apps/web"
   }

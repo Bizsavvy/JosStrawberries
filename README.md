@@ -49,4 +49,12 @@ The contract changes only by agreement between frontend and backend:
 
 ## Hosting
 
-The backend runs on Render. The section "Hosting" in [docs/api-contract.md](docs/api-contract.md#hosting) gives the Render settings for this layout. The reasons and prices are in [docs/prd.md](docs/prd.md#hosting). The frontend host is not chosen yet.
+The backend runs on Render. The section "Hosting" in [docs/api-contract.md](docs/api-contract.md#hosting) gives the Render settings for this layout. The reasons and prices are in [docs/prd.md](docs/prd.md#hosting). The web app's preview runs on Vercel. The file `vercel.json` in the repository root tells Vercel what to do:
+
+1. Run `npm ci` in the repository root.
+2. Run `npm run web:build:demo`. The demo build runs on mock data in the browser, so it works without the backend. It needs no environment variables.
+3. Serve `apps/web/dist`. Every page address returns `index.html`, so links such as `/farmer/search` work when someone opens or reloads them.
+
+To check a demo build on your computer, run `npm run web:build:demo` and then `npm run web:preview`.
+
+When the real API is ready, change the build command in `vercel.json` to `npm run web:build`, and set `VITE_API_BASE_URL` and `VITE_SOCKET_URL` in the Vercel project.
