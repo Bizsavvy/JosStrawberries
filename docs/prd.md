@@ -265,7 +265,7 @@ Working agreement between frontend and backend:
 ## Open questions
 
 - [ ] Is the deadline Thursday 17 December or Friday 18 December?
-- [ ] Which payment provider do we use (for example Paystack or Flutterwave)? Does it support holding funds and split payouts?
+- [x] Which payment provider do we use? Bachs (bachs.io), connected after the demo. The demo uses simulated payment. Still to check: does Bachs support holding funds and split payouts?
 - [ ] What commission rate do we charge?
 - [ ] Do we price cold rooms per kg, per crate, or per pallet? The MVP assumes per kg.
 - [ ] What happens when produce stays past the booking end date?
