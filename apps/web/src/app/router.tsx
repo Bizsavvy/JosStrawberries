@@ -3,7 +3,11 @@ import { AreaLayout } from './AreaLayout';
 import { RouteError } from './RouteError';
 import { LandingPage } from '../pages/LandingPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-import { FarmerHome } from '../pages/farmer/FarmerHome';
+import { Navigate } from 'react-router';
+import { FarmerComingSoon, FarmerLayout } from '../pages/farmer/FarmerLayout';
+import { FarmerSearchPage } from '../pages/farmer/FarmerSearchPage';
+import { ColdRoomResultsPage } from '../pages/farmer/ColdRoomResultsPage';
+import { UnitDetailsPage } from '../pages/farmer/UnitDetailsPage';
 import { OwnerHome } from '../pages/owner/OwnerHome';
 import { AdminHome } from '../pages/admin/AdminHome';
 
@@ -20,8 +24,15 @@ export const router = createBrowserRouter([
       },
       {
         path: '/farmer',
-        element: <AreaLayout area="Farmer" />,
-        children: [{ index: true, element: <FarmerHome /> }],
+        element: <FarmerLayout />,
+        children: [
+          { index: true, element: <Navigate to="search" replace /> },
+          { path: 'search', element: <FarmerSearchPage /> },
+          { path: 'search/cold-rooms', element: <ColdRoomResultsPage /> },
+          { path: 'units/:id', element: <UnitDetailsPage /> },
+          { path: 'bookings', element: <FarmerComingSoon title="Bookings" /> },
+          { path: 'account', element: <FarmerComingSoon title="Account" /> },
+        ],
       },
       {
         path: '/owner',

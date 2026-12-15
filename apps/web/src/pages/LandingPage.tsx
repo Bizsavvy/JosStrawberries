@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { api, unwrap } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { findPlace, PLACES } from '@/lib/places';
 import { Wordmark } from '@/components/Wordmark';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,19 +21,19 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import heroLg from '@/assets/landing/hero-960.webp';
-import heroSm from '@/assets/landing/hero-480.webp';
-import coldRoomLg from '@/assets/landing/cold-room-960.webp';
-import coldRoomSm from '@/assets/landing/cold-room-480.webp';
-import vehicleLg from '@/assets/landing/vehicle-960.webp';
-import vehicleSm from '@/assets/landing/vehicle-480.webp';
+import heroLg from '@/assets/photos/hero-960.webp';
+import heroSm from '@/assets/photos/hero-480.webp';
+import coldRoomLg from '@/assets/photos/cold-room-960.webp';
+import coldRoomSm from '@/assets/photos/cold-room-480.webp';
+import vehicleLg from '@/assets/photos/vehicle-960.webp';
+import vehicleSm from '@/assets/photos/vehicle-480.webp';
 
 // Landing page. Design: Figma "Landing page" (phone 360, desktop 1440).
 // Photos are AI placeholders until real photos of Jos exist (DD-017).
 
 // Routes the landing page links to. Sign-up and log-in are not built yet.
 const to = {
-  farmerSearch: '/farmer',
+  farmerSearch: '/farmer/search',
   ownerSignUp: '/owner/sign-up',
   logIn: '/login',
 };
@@ -180,6 +181,12 @@ function SearchCard() {
       const value = String(form.get(key) ?? '').trim();
       if (value) params.set(key, value);
     }
+    const place = findPlace(params.get('place') ?? '');
+    if (place) {
+      params.set('place', place.name);
+      params.set('lat', String(place.lat));
+      params.set('lng', String(place.lng));
+    }
     navigate(`${to.farmerSearch}?${params}`);
   }
 
@@ -203,7 +210,12 @@ function SearchCard() {
       <div className="grid gap-17 lg:grid-cols-[1fr_150px_116px] lg:gap-10">
         <Field>
           <FieldLabel htmlFor="hero-place">{isVehicle ? 'Pickup place' : 'Where is your produce?'}</FieldLabel>
-          <Input id="hero-place" name="place" placeholder="e.g. Bukuru, Jos South" autoComplete="address-level2" />
+          <Input id="hero-place" name="place" list="hero-places" placeholder="e.g. Bukuru, Jos South" autoComplete="off" />
+          <datalist id="hero-places">
+            {PLACES.map((p) => (
+              <option key={p.name} value={p.name} />
+            ))}
+          </datalist>
         </Field>
         <div className="grid grid-cols-2 gap-10 lg:contents">
           <Field>
