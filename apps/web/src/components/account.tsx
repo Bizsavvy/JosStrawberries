@@ -164,8 +164,11 @@ export function useLogOut() {
   });
 }
 
-/** Wraps a trigger (a row or a button) that asks "Log out?" first (DD-027). */
-export function LogOutDialog({ children }: { children: ReactNode }) {
+/**
+ * Wraps a trigger (a row or a button) that asks "Log out?" first (DD-027).
+ * onDone runs after log-out, for example to close the menu the trigger sits in.
+ */
+export function LogOutDialog({ children, onDone }: { children: ReactNode; onDone?: () => void }) {
   const logOut = useLogOut();
   return (
     <Dialog>
@@ -179,7 +182,7 @@ export function LogOutDialog({ children }: { children: ReactNode }) {
           <DialogClose asChild>
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
-          <Button variant="destructive" disabled={logOut.isPending} onClick={() => logOut.mutate()}>
+          <Button variant="destructive" disabled={logOut.isPending} onClick={() => logOut.mutate(undefined, { onSettled: onDone })}>
             {logOut.isPending && <Spinner aria-hidden="true" />}
             Log out
           </Button>

@@ -15,6 +15,7 @@ import { api, unwrap } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { findPlace, PLACES } from '@/lib/places';
 import { Wordmark } from '@/components/Wordmark';
+import { LandingHeader } from './LandingHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -31,7 +32,7 @@ import vehicleSm from '@/assets/photos/vehicle-480.webp';
 // Landing page. Design: Figma "Landing page" (phone 360, desktop 1440).
 // Photos are AI placeholders until real photos of Jos exist (DD-017).
 
-// Routes the landing page links to. Sign-up and log-in are not built yet.
+// Routes the landing page links to.
 const to = {
   farmerSearch: '/farmer/search',
   ownerSignUp: '/owner/sign-up',
@@ -49,7 +50,7 @@ export function LandingPage() {
 
   return (
     <>
-      <Header />
+      <LandingHeader />
       <main>
         <Hero />
         <Problem />
@@ -107,31 +108,6 @@ function TextLink({ to: href, className, children }: { to: string; className?: s
     >
       {children}
     </Link>
-  );
-}
-
-// ---------------------------------------------------------------- Header
-
-function Header() {
-  return (
-    <header>
-      <Container className="flex h-72 items-center justify-between gap-17">
-        <Link to="/" aria-label="Jos Strawberries and Grains, home" className="inline-flex min-h-44 items-center">
-          <Wordmark />
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-6">
-          <a href="#how-it-works" className="hidden min-h-44 items-center px-10 text-13 font-medium hover:text-primary-strong lg:inline-flex">
-            How it works
-          </a>
-          <Link to={to.ownerSignUp} className="hidden min-h-44 items-center px-10 text-13 font-medium hover:text-primary-strong lg:inline-flex">
-            List your unit
-          </Link>
-          <Button asChild variant="outline" size="sm" className="h-44 lg:h-32">
-            <Link to={to.logIn}>Log in</Link>
-          </Button>
-        </nav>
-      </Container>
-    </header>
   );
 }
 
