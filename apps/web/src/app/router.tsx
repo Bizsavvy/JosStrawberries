@@ -4,7 +4,8 @@ import { RouteError } from './RouteError';
 import { LandingPage } from '../pages/LandingPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { Navigate } from 'react-router';
-import { FarmerComingSoon, FarmerLayout } from '../pages/farmer/FarmerLayout';
+import { FarmerLayout } from '../pages/farmer/FarmerLayout';
+import { FarmerAccountPage } from '../pages/farmer/FarmerAccountPage';
 import { FarmerSearchPage } from '../pages/farmer/FarmerSearchPage';
 import { ColdRoomResultsPage } from '../pages/farmer/ColdRoomResultsPage';
 import { VehicleResultsPage } from '../pages/farmer/VehicleResultsPage';
@@ -24,6 +25,7 @@ import { OwnerBookingDetailsPage } from '../pages/owner/OwnerBookingDetailsPage'
 import { CheckInPage } from '../pages/owner/CheckInPage';
 import { OwnerUnitsPage } from '../pages/owner/OwnerUnitsPage';
 import { EarningsPage } from '../pages/owner/EarningsPage';
+import { OwnerAccountPage } from '../pages/owner/OwnerAccountPage';
 import { OwnerGate } from '../pages/owner/onboarding/OnboardingPage';
 import { BusinessStep, UnitTypesStep } from '../pages/owner/onboarding/ProfileSteps';
 import { PayoutStep } from '../pages/owner/onboarding/PayoutStep';
@@ -54,7 +56,7 @@ export const router = createBrowserRouter([
           { path: 'search/cold-rooms', element: <ColdRoomResultsPage /> },
           { path: 'search/vehicles', element: <VehicleResultsPage /> },
           { path: 'units/:id', element: <UnitDetailsPage /> },
-          { path: 'account', element: <FarmerComingSoon title="Account" /> },
+          { path: 'account', element: <FarmerAccountPage /> },
           // Booking needs a farmer who is logged in.
           {
             element: <FarmerGate />,
@@ -97,6 +99,7 @@ export const router = createBrowserRouter([
               { path: 'check-in', element: <CheckInPage /> },
               { path: 'units', element: <OwnerUnitsPage /> },
               { path: 'earnings', element: <EarningsPage /> },
+              { path: 'account', element: <OwnerAccountPage /> },
             ],
           },
         ],

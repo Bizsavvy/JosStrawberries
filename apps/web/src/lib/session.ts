@@ -34,6 +34,7 @@ export const ownerPaths = {
   checkIn: '/owner/check-in',
   units: '/owner/units',
   earnings: '/owner/earnings',
+  account: '/owner/account',
 };
 
 /** Where an owner should go next, from their onboarding progress. */

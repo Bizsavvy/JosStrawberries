@@ -203,6 +203,26 @@ export const handlers = [
     });
   }),
 
+  http.patch(url('/me'), async ({ request }) => {
+    const user = currentUser(request);
+    if (!user) return fail(401, 'UNAUTHORIZED', 'Log in to continue.');
+    const body = (await request.json()) as { fullName?: string; email?: string };
+    const errors: { field: string; message: string }[] = [];
+    if (body.fullName !== undefined && body.fullName.trim().length < 2) {
+      errors.push({ field: 'fullName', message: 'Enter your full name.' });
+    }
+    if (body.email !== undefined && body.email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) {
+      errors.push({ field: 'email', message: 'Enter an email address like name@example.com.' });
+    }
+    if (errors.length) return fail(422, 'VALIDATION_FAILED', 'Some fields are not valid.', errors);
+    if (body.fullName !== undefined) user.fullName = body.fullName.trim();
+    if (body.email !== undefined) {
+      if (body.email) user.email = body.email.trim();
+      else delete user.email;
+    }
+    return HttpResponse.json(user);
+  }),
+
   // Discovery ---------------------------------------------------------
   http.get(url('/produce-types'), () => HttpResponse.json({ data: produceTypes })),
 

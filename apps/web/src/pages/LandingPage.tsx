@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRightIcon,
@@ -41,6 +41,12 @@ const to = {
 type UnitType = 'STATIONARY' | 'MOBILE';
 
 export function LandingPage() {
+  const { hash } = useLocation();
+  // Links from inside the app, such as Account > How it works, arrive with a hash.
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [hash]);
+
   return (
     <>
       <Header />
