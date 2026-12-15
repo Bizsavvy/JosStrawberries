@@ -1,0 +1,10 @@
+# GitHub asks these people to review pull requests that change these paths.
+# A review is only required after an admin turns on branch protection for main
+# with "Require review from Code Owners".
+
+# The API contract needs both frontend and backend.
+/packages/contract/  @Bizsavvy @Wetshakat
+
+# Each app needs its owner.
+/apps/web/           @Bizsavvy
+/apps/api/           @Wetshakat
