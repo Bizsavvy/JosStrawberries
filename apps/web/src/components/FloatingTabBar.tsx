@@ -42,8 +42,10 @@ export function FloatingTabBar({
     >
       <nav
         aria-label="Main"
-        className="pointer-events-auto flex h-60 flex-1 items-center gap-4 rounded-full bg-surface/90 p-4 shadow-float backdrop-blur-md sm:max-w-[400px]"
+        className="pointer-events-auto flex h-60 min-w-0 flex-1 items-center rounded-full bg-surface/90 p-4 shadow-float backdrop-blur-md sm:max-w-[400px]"
       >
+        {/* Each tab is as wide as its label plus padding, and spare room is
+            shared out, so the active capsule never hugs a long label. */}
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -51,13 +53,19 @@ export function FloatingTabBar({
             end={end}
             className={({ isActive }) =>
               cn(
-                'flex h-full flex-1 flex-col items-center justify-center gap-2 rounded-full text-13 text-foreground transition-colors',
+                'flex h-full flex-auto flex-col items-center justify-center gap-2 rounded-full px-6 text-13 text-foreground transition-colors',
                 isActive ? 'bg-field font-semibold' : 'font-medium text-muted-foreground hover:text-foreground',
               )
             }
           >
             <Icon aria-hidden="true" className="size-20" />
-            {label}
+            {/* A hidden semibold copy reserves the width, so tabs do not shift when the active tab changes. */}
+            <span className="grid justify-items-center whitespace-nowrap">
+              <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">
+                {label}
+              </span>
+              <span className="col-start-1 row-start-1">{label}</span>
+            </span>
           </NavLink>
         ))}
       </nav>
