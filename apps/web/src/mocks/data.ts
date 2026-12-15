@@ -15,6 +15,9 @@ import type {
   Unit,
   User,
 } from '../lib/types';
+import coldRoomInside from '../assets/photos/cold-room-960.webp';
+import coldRoomOutside from '../assets/photos/cold-room-outside-960.webp';
+import vehiclePhoto from '../assets/photos/vehicle-960.webp';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ngn = (amount: number): Money => ({ amount, currency: 'NGN' });
@@ -136,6 +139,14 @@ export const units: Unit[] = [
 ];
 
 const [coldRoomA, coldRoomB, wuseStore, , van1, van2] = units as [Unit, Unit, Unit, Unit, Unit, Unit];
+
+// Placeholder photos (AI generated until real ones exist, DD-017) and the
+// 3 simulated devices from the seed rules in docs/api-contract.md.
+Object.assign(coldRoomA, { photos: [coldRoomInside, coldRoomOutside], deviceId: id(201) });
+Object.assign(coldRoomB, { photos: [coldRoomOutside, coldRoomInside], deviceId: id(202) });
+Object.assign(wuseStore, { photos: [coldRoomInside] });
+Object.assign(van1, { photos: [vehiclePhoto], deviceId: id(203) });
+Object.assign(van2, { photos: [vehiclePhoto] });
 
 // ---------------------------------------------------------------- Pricing
 
