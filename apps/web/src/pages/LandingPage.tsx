@@ -110,7 +110,7 @@ function Header() {
   return (
     <header>
       <Container className="flex h-72 items-center justify-between gap-17">
-        <Link to="/" aria-label="Jos Strawberries and Greens, home" className="inline-flex min-h-44 items-center">
+        <Link to="/" aria-label="Jos Strawberries and Grains, home" className="inline-flex min-h-44 items-center">
           <Wordmark />
         </Link>
         <nav aria-label="Main" className="flex items-center gap-6">
@@ -616,7 +616,7 @@ function Footer() {
         <div className="flex flex-col gap-6">
           <Wordmark />
           <p className="text-13 text-muted-foreground">Cold storage for farmers. Jos, Plateau State, Nigeria.</p>
-          <p className="text-13 text-muted-foreground">© 2026 Jos Strawberries and Greens</p>
+          <p className="text-13 text-muted-foreground">© 2026 Jos Strawberries and Grains</p>
         </div>
         <div className="grid grid-cols-2 gap-17 lg:contents">
           {footerLinks.map((group) => (

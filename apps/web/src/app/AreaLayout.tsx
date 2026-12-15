@@ -6,7 +6,7 @@ export function AreaLayout({ area }: { area: string }) {
     <div className="min-h-dvh">
       <header className="flex items-center justify-between border-b border-border px-17 py-10">
         <Link to="/" className="font-semibold">
-          Jos Strawberries and Greens
+          Jos Strawberries and Grains
         </Link>
         <span className="text-13 text-muted-foreground">{area}</span>
       </header>

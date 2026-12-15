@@ -1,10 +1,10 @@
-# Jos Strawberries and Greens: API contract (frontend and backend)
+# Jos Strawberries and Grains: API contract (frontend and backend)
 
 Last updated: 15 December 2026
 
 ## About this contract
 
-This document is the agreement between frontend and backend for the Jos Strawberries and Greens MVP. The frontend builds against it on mock data, and the backend builds the same endpoints in NestJS. The product rules behind it are in [prd.md](prd.md). The same contract in OpenAPI 3.1 format is [packages/contract/openapi.yaml](../packages/contract/openapi.yaml).
+This document is the agreement between frontend and backend for the Jos Strawberries and Grains MVP. The frontend builds against it on mock data, and the backend builds the same endpoints in NestJS. The product rules behind it are in [prd.md](prd.md). The same contract in OpenAPI 3.1 format is [packages/contract/openapi.yaml](../packages/contract/openapi.yaml).
 
 | Item | Value |
 | --- | --- |

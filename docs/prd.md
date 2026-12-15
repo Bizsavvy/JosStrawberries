@@ -1,10 +1,10 @@
-# Jos Strawberries and Greens: MVP product requirements
+# Jos Strawberries and Grains: MVP product requirements
 
 Last updated: 14 December 2026
 
 ## Overview
 
-Jos Strawberries and Greens is a marketplace that connects smallholder farmers to cold storage. The MVP lets a farmer find a cold storage unit, book it, and pay for it. It also lets a cold storage owner list units and get paid, minus a platform commission.
+Jos Strawberries and Grains is a marketplace that connects smallholder farmers to cold storage. The MVP lets a farmer find a cold storage unit, book it, and pay for it. It also lets a cold storage owner list units and get paid, minus a platform commission.
 
 Farmers lose a large part of their harvest after harvest because cold storage is expensive, far away, or not built for their produce. The team already built a hardware prototype in Jos. It measures temperature, humidity, air quality and carbon monoxide, and it adjusts the room to the produce inside. The software platform is the missing part, and it is the current build focus.
 
@@ -46,7 +46,7 @@ The platform has three roles. Each account has one role in the MVP.
 | --- | --- | --- |
 | Farmer | A smallholder farmer or produce trader. Often has a basic phone and weak network. | Find nearby storage or transport, know the price before paying, pay safely, get SMS updates. |
 | Owner | A warehouse operator with cold rooms, an operator with refrigerated vehicles, or both. Picks the type at sign-up. | List units, set prices, accept jobs, see unit health, get paid. Book for farmers who walk in. |
-| Admin | The internal Jos Strawberries and Greens team. | Approve owners and units, link hardware to units, watch bookings, money and alerts. |
+| Admin | The internal Jos Strawberries and Grains team. | Approve owners and units, link hardware to units, watch bookings, money and alerts. |
 
 An owner is one account, whatever kind of unit they have. The unit carries the type (stationary or mobile), not the account. An owner who starts with cold rooms can add a vehicle later from the same dashboard.
 
@@ -238,7 +238,7 @@ Railway is an option to review after the demo. It can run the backend, Postgres 
 
 ## Timeline and owners
 
-All four surfaces must work by Thursday morning, 17 December 2026. The meeting notes say "Thursday 18th December", but the 18th is a Friday, so the team must confirm the date.
+All four surfaces must work by Thursday morning, 17 December 2026.
 
 | Milestone | Due | Frontend | Backend | Hardware |
 | --- | --- | --- | --- | --- |
@@ -264,7 +264,7 @@ Working agreement between frontend and backend:
 
 ## Open questions
 
-- [ ] Is the deadline Thursday 17 December or Friday 18 December?
+- [x] Is the deadline Thursday 17 December or Friday 18 December? Thursday 17 December.
 - [x] Which payment provider do we use? Bachs (bachs.io), connected after the demo. The demo uses simulated payment. Still to check: does Bachs support holding funds and split payouts?
 - [ ] What commission rate do we charge?
 - [ ] Do we price cold rooms per kg, per crate, or per pallet? The MVP assumes per kg.
