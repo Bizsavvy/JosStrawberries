@@ -70,7 +70,7 @@ One family: **Host Grotesk** (variable, self-hosted, Latin file 20 kB). Sizes fo
 | `text-42` | 42 / 48 | Landing section titles |
 | `text-33` | 33 / 40 | Page title on desktop |
 | `text-26` | 26 / 32 | Page title on phones |
-| `text-20` | 20 / 28 | Section titles, card titles, prices |
+| `text-20` | 20 / 28 | Section titles, card titles, prices. In regular weight (Figma style Lead/20): intro paragraphs on wide screens |
 | `text-16` | 16 / 24 | Body, inputs, buttons |
 | `text-13` | 13 / 20 | Helper text, metadata, badges, tab labels |
 
@@ -130,6 +130,10 @@ Motion is rare and short. It only explains where something came from.
 
 With `prefers-reduced-motion`, every animation becomes an instant change (a global rule in `index.css`).
 
+## Figma
+
+The Figma file is [Jos Strawberries & Greens](https://www.figma.com/design/jzxZaRWVxtbsXlV1TBYi16/Jos-Strawberries---Greens). It holds the same tokens as `index.css`: a Color collection (`bg/*`, `text/*`, `icon/*`, `line/*`), a Space collection (`space/*`, `radius/*`), text styles named by size (`Display/53` … `Small/13`, plus `Lead/20`) and the `Shadow/Float` effect. The Components page has Button, Badge, Field, Step, Chip, Icon button, Unit card, the farmer Tab bar, Onboarding header, Choice card, Code box and the Lucide icons used so far. The Farmer app and Owner onboarding pages hold the screens. If you change a token, change it in both places.
+
 ## Components
 
 All components live in `apps/web/src/components/ui/`. They started as shadcn/ui (Radix base) and are restyled to this system. Import them with `@/components/ui/<name>`.
@@ -186,6 +190,7 @@ Write for a farmer who reads English as a second language.
 - **Empty states** say what is missing, why it matters, and give one action.
 - **Confirmations** for anything that costs money or cannot be undone state the result: "You get ₦70,000 back within 3 working days."
 - **Every field has a visible label.** Placeholders are examples only.
+- **No eyebrows.** No small labels or pills above a headline ("The problem", "For owners"). The headline stands alone. Badges are for statuses only.
 
 ### Words we use
 
