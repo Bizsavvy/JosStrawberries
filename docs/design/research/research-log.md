@@ -68,3 +68,24 @@ Date: 15 December 2026. Platform: web (sections), plus a Pinterest moodboard.
 4. **A calm photo next to plain copy carries trust without extra words.** [Faire](https://mobbin.com/sites/sections/a9159482-74fe-4b66-8b7d-54e23ad28912).
 
 **Decisions informed.** DD-014 (search card in the hero), DD-015 (steps for farmers and owners), DD-016 (no invented numbers).
+
+## R-004: Account page, log-out and phone menu
+
+Date: 15 December 2026. Platforms: iOS (account screens), web (menus).
+
+**Question.** Where do apps put log-out and personal details, and how do websites show their menu on a small screen?
+
+**Searches.**
+
+- iOS screens: "marketplace app account tab with profile details and log out button"
+- Web screens: "mobile website header menu opened as full screen navigation sheet"
+
+**What we saw.**
+
+1. **The account tab starts with the person's name, then rows in groups.** [Fresha](https://mobbin.com/screens/9f5de068-8e35-4144-8bfb-abf636a1ff75), [Klook](https://mobbin.com/screens/21969b8e-dc11-4ec3-9a2b-46ad066d82b0), [Patreon](https://mobbin.com/screens/4d107c83-a8a8-4841-ba13-5b862c6c4d03).
+2. **Log out comes last, in its own group, away from everyday rows.** [Fresha](https://mobbin.com/screens/9f5de068-8e35-4144-8bfb-abf636a1ff75), [Agoda](https://mobbin.com/screens/8c556389-4e1a-4ce7-9007-ebfcdae44f29), [Airalo](https://mobbin.com/screens/9b19534a-4a1f-42da-86d2-d272fa12b2db).
+3. **Most apps log out at once. Turo asks to confirm first.** [Turo](https://mobbin.com/screens/c62b9974-58da-489a-978a-df59d166201e).
+4. **When nobody is logged in, the account tab offers log-in at the top and keeps the other rows.** [Tock](https://mobbin.com/screens/e7e64a46-b0bc-4b62-a153-da065cf25b71).
+5. **A small-screen menu is a full-height panel with a few large links.** [Open](https://mobbin.com/screens/a1869a59-77fb-4ff5-8149-527f1fb06747) (full screen, large links, account last), [Quartz](https://mobbin.com/screens/a1e94364-471c-4e96-8af6-5c8a9dc84446) (a panel from the side over a dimmed page). Most other web results were desktop menus and did not apply.
+
+**Decisions informed.** Plan `docs/design/plans/account-menu-motion.md`: DD-027 (confirm log-out), DD-029 (owner account entry).
