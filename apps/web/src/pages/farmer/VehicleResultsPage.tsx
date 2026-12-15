@@ -123,7 +123,7 @@ function Results({ search }: { search: TripSearch }) {
 function VehicleCard({ result, href }: { result: MobileSearchResult; href: string }) {
   const { unit, distanceKm, total } = result;
   return (
-    <Link to={href} className="block overflow-hidden rounded-17 bg-surface transition-colors hover:bg-surface-high">
+    <Link to={href} className="block overflow-hidden rounded-17 bg-surface press-card hover:bg-surface-high">
       <UnitPhoto src={unit.photos[0]} vehicle className="aspect-[2/1]" />
       <div className="flex flex-col gap-10 p-17">
         <div>

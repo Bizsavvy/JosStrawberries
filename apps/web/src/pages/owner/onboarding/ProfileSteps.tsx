@@ -62,7 +62,7 @@ export function UnitTypesStep() {
             <label
               key={c.value}
               className={cn(
-                'flex cursor-pointer items-center gap-17 rounded-17 border-2 p-17 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
+                'flex cursor-pointer items-center gap-17 rounded-17 border-2 p-17 press-card has-focus-visible:ring-2 has-focus-visible:ring-ring',
                 checked ? 'border-primary bg-primary-soft' : 'border-transparent bg-surface hover:bg-surface-high',
               )}
             >

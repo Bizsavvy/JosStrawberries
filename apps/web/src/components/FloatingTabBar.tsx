@@ -53,7 +53,7 @@ export function FloatingTabBar({
             end={end}
             className={({ isActive }) =>
               cn(
-                'flex h-full flex-auto flex-col items-center justify-center gap-2 rounded-full px-6 text-13 text-foreground transition-colors',
+                'flex h-full flex-auto flex-col items-center justify-center gap-2 rounded-full px-6 text-13 text-foreground press',
                 isActive ? 'bg-field font-semibold' : 'font-medium text-muted-foreground hover:text-foreground',
               )
             }
@@ -74,7 +74,7 @@ export function FloatingTabBar({
           type="button"
           onClick={action.onClick}
           aria-label={action.label}
-          className="pointer-events-auto flex size-60 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float transition-colors hover:bg-primary-hover"
+          className="pointer-events-auto flex size-60 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float press hover:bg-primary-hover"
         >
           <action.icon aria-hidden="true" className="size-27" />
         </button>
