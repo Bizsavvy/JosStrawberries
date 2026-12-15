@@ -23,9 +23,13 @@ export type AuthResponse = Schemas['AuthResponse'];
 export type Tokens = Schemas['Tokens'];
 export type MeResponse = Schemas['MeResponse'];
 export type OwnerProfile = Schemas['OwnerProfile'];
+export type OwnerProfileInput = Schemas['OwnerProfileInput'];
+export type PayoutAccountInput = Schemas['PayoutAccountInput'];
+export type Bank = Schemas['Bank'];
 
 export type ProduceType = Schemas['ProduceType'];
 export type Unit = Schemas['Unit'];
+export type UnitInput = Schemas['UnitInput'];
 export type StationarySearchResult = Schemas['StationarySearchResult'];
 export type MobileSearchResult = Schemas['MobileSearchResult'];
 
