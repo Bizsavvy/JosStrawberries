@@ -13,6 +13,10 @@ export type BookingStatus = Schemas['BookingStatus'];
 export type TripStage = Schemas['TripStage'];
 export type PaymentStatus = Schemas['PaymentStatus'];
 
+export type PayoutStatus = Schemas['PayoutStatus'];
+export type AlertSeverity = Schemas['AlertSeverity'];
+export type AlertType = Schemas['AlertType'];
+
 export type Money = Schemas['Money'];
 export type Location = Schemas['Location'];
 export type PageMeta = Schemas['PageMeta'];
@@ -36,8 +40,14 @@ export type MobileSearchResult = Schemas['MobileSearchResult'];
 export type Booking = Schemas['Booking'];
 export type PriceBreakdown = Schemas['PriceBreakdown'];
 export type QuoteResponse = Schemas['QuoteResponse'];
+export type Payout = Schemas['Payout'];
 
 export type Reading = Schemas['Reading'];
+export type LatestReading = Schemas['LatestReading'];
+export type Device = Schemas['Device'];
+export type DeviceCreated = Schemas['DeviceCreated'];
 export type Alert = Schemas['Alert'];
 export type Notification = Schemas['Notification'];
+export type AdminOwner = Schemas['AdminOwner'];
 export type AdminOverview = Schemas['AdminOverview'];
+export type Settings = Schemas['Settings'];
