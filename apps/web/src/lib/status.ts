@@ -1,4 +1,6 @@
 import {
+  AlertTriangleIcon,
+  CircleAlertIcon,
   CircleCheckIcon,
   CircleDashedIcon,
   CircleSlashIcon,
@@ -7,9 +9,12 @@ import {
   HourglassIcon,
   PauseIcon,
   PencilLineIcon,
+  ShieldAlertIcon,
   SnowflakeIcon,
   TimerOffIcon,
   TruckIcon,
+  WifiIcon,
+  WifiOffIcon,
   type LucideIcon,
 } from 'lucide-react';
 import type { components } from '@jos-sg/contract';
@@ -17,6 +22,9 @@ import type { components } from '@jos-sg/contract';
 type Schemas = components['schemas'];
 export type BookingStatus = Schemas['BookingStatus'];
 export type UnitStatus = Schemas['UnitStatus'];
+export type ApprovalStatus = Schemas['ApprovalStatus'];
+export type PayoutStatus = Schemas['PayoutStatus'];
+export type AlertSeverity = Schemas['AlertSeverity'];
 export type StatusTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
 
 export interface StatusLook {
@@ -72,4 +80,47 @@ export function unitStatusLook(status: UnitStatus): StatusLook {
     case 'REJECTED':
       return { label: 'Not approved', tone: 'danger', icon: CircleXIcon };
   }
+}
+
+/** The words admins see for an owner's approval status. */
+export function approvalStatusLook(status: ApprovalStatus): StatusLook {
+  switch (status) {
+    case 'PENDING_REVIEW':
+      return { label: 'To review', tone: 'warning', icon: CircleDashedIcon };
+    case 'APPROVED':
+      return { label: 'Approved', tone: 'success', icon: CircleCheckIcon };
+    case 'REJECTED':
+      return { label: 'Not approved', tone: 'danger', icon: CircleXIcon };
+    case 'SUSPENDED':
+      return { label: 'Suspended', tone: 'neutral', icon: ShieldAlertIcon };
+  }
+}
+
+/** The words owners and admins see for each payout status. */
+export function payoutStatusLook(status: PayoutStatus): StatusLook {
+  switch (status) {
+    case 'PENDING':
+      return { label: 'Waiting', tone: 'warning', icon: ClockIcon };
+    case 'PAID':
+      return { label: 'Paid', tone: 'success', icon: CircleCheckIcon };
+    case 'FAILED':
+      return { label: 'Failed', tone: 'danger', icon: CircleXIcon };
+  }
+}
+
+/** Severity badge with icon + word (never color alone). */
+export function alertSeverityLook(severity: AlertSeverity): StatusLook {
+  switch (severity) {
+    case 'CRITICAL':
+      return { label: 'Critical', tone: 'danger', icon: CircleAlertIcon };
+    case 'WARNING':
+      return { label: 'Warning', tone: 'warning', icon: AlertTriangleIcon };
+  }
+}
+
+/** Device online/offline badge with icon + word. */
+export function deviceOnlineLook(online: boolean): StatusLook {
+  return online
+    ? { label: 'Online', tone: 'success', icon: WifiIcon }
+    : { label: 'Offline', tone: 'danger', icon: WifiOffIcon };
 }

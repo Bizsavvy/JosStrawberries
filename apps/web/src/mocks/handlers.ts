@@ -9,14 +9,18 @@
 // Amina (Plateau Cold Hub) and /bookings acts as Musa (a farmer).
 import { http, HttpResponse } from 'msw/http';
 import { env } from '../lib/env';
-import type { ApiErrorBody, Booking, OwnerProfile, Unit, User } from '../lib/types';
+import type { AdminOwner, ApiErrorBody, Booking, Device, OwnerProfile, Payout, Settings, Unit, User } from '../lib/types';
 import {
+  adminSettings,
+  alerts,
   banks,
   bookings,
   daysBetween,
+  devices,
   distanceKm,
   ownerProfiles,
   payments,
+  payoutFailures,
   priceStationary,
   priceTrip,
   produceTypes,
@@ -465,16 +469,24 @@ export const handlers = [
   http.get(url('/units/:id/readings/latest'), ({ params }) => {
     const unit = units.find((u) => u.id === params.id);
     if (!unit) return notFound();
-    if (!unit.deviceId) return HttpResponse.json({ unitId: unit.id, hasDevice: false });
-    const recordedAt = new Date(Date.now() - 2 * 60_000).toISOString();
-    // Inside the demo's safe ranges: tomato in cold rooms (10–13 °C), leafy greens in vans (0–4 °C).
+    const device = devices.find((d) => d.id === unit.deviceId || d.unitId === unit.id);
+    if (!device) return HttpResponse.json({ unitId: unit.id, hasDevice: false });
+    const recordedAt = device.latestReading?.recordedAt ?? device.lastSeenAt ?? new Date(Date.now() - 2 * 60_000).toISOString();
     const temperatureC = unit.type === 'MOBILE' ? 3.1 : 11.2;
     return HttpResponse.json({
       unitId: unit.id,
       hasDevice: true,
-      online: true,
-      lastSeenAt: recordedAt,
-      reading: { deviceId: unit.deviceId, unitId: unit.id, recordedAt, temperatureC, humidityPct: 88, airQuality: 42, coPpm: 3 },
+      online: device.online,
+      lastSeenAt: device.lastSeenAt ?? recordedAt,
+      reading: device.latestReading ?? {
+        deviceId: device.id,
+        unitId: unit.id,
+        recordedAt,
+        temperatureC,
+        humidityPct: 88,
+        airQuality: 42,
+        coPpm: 3,
+      },
     });
   }),
 
@@ -712,6 +724,7 @@ export const handlers = [
     const sum = (list: Booking[], pick: (b: Booking) => number) => list.reduce((s, b) => s + pick(b), 0);
     const held = bookings.filter((b) => b.payment.status === 'HELD');
     const completed = bookings.filter((b) => b.status === 'COMPLETED');
+    const open = alerts.filter((a) => !a.resolvedAt);
     return HttpResponse.json({
       units: {
         stationary: units.filter((u) => u.type === 'STATIONARY').length,
@@ -724,7 +737,7 @@ export const handlers = [
       },
       farmers: users.filter((u) => u.role === 'FARMER').length,
       bookings: {
-        active: bookings.filter((b) => OPEN_STATUSES.includes(b.status)).length,
+        active: bookings.filter((b) => OPEN_STATUSES.includes(expireIfLate(b).status)).length,
         completedThisMonth: completed.length,
       },
       money: {
@@ -732,16 +745,342 @@ export const handlers = [
         commissionThisMonth: { amount: sum(completed, (b) => b.price.commission?.amount ?? 0), currency: 'NGN' },
         grossThisMonth: { amount: sum(completed, (b) => b.price.total.amount), currency: 'NGN' },
       },
-      // 3 simulated devices, one offline, and one open warning (contract seed data).
-      devices: { online: 2, offline: 1 },
-      openAlerts: { warning: 1, critical: 0 },
+      devices: {
+        online: devices.filter((d) => d.online).length,
+        offline: devices.filter((d) => !d.online).length,
+      },
+      openAlerts: {
+        warning: open.filter((a) => a.severity === 'WARNING').length,
+        critical: open.filter((a) => a.severity === 'CRITICAL').length,
+      },
     });
   }),
 
-  http.get(url('/admin/units'), ({ request }) => HttpResponse.json(paged(request, units))),
+  http.get(url('/admin/owners'), ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    const approvalStatus = q.get('approvalStatus');
+    const search = q.get('q')?.trim().toLowerCase() ?? '';
+    const list: AdminOwner[] = ownerProfiles
+      .map((profile) => {
+        const user = users.find((u) => u.id === profile.userId);
+        if (!user) return null;
+        return {
+          user,
+          profile,
+          unitCount: units.filter((u) => u.ownerId === user.id).length,
+        };
+      })
+      .filter((item): item is AdminOwner => item !== null)
+      .filter((item) => !approvalStatus || item.profile.approvalStatus === approvalStatus)
+      .filter(
+        (item) =>
+          !search ||
+          item.profile.businessName.toLowerCase().includes(search) ||
+          item.user.fullName.toLowerCase().includes(search) ||
+          item.user.phone.toLowerCase().includes(search),
+      )
+      .sort((a, b) =>
+        approvalStatus === 'PENDING_REVIEW'
+          ? a.user.createdAt.localeCompare(b.user.createdAt)
+          : b.user.createdAt.localeCompare(a.user.createdAt),
+      );
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.post(url('/admin/owners/:id/approve'), ({ params }) => {
+    const profile = ownerProfiles.find((p) => p.userId === params.id);
+    const user = users.find((u) => u.id === params.id);
+    if (!profile || !user) return notFound();
+    profile.approvalStatus = 'APPROVED';
+    delete profile.rejectionReason;
+    user.suspended = false;
+    return HttpResponse.json({
+      user,
+      profile,
+      unitCount: units.filter((u) => u.ownerId === user.id).length,
+    });
+  }),
+
+  http.post(url('/admin/owners/:id/reject'), async ({ params, request }) => {
+    const profile = ownerProfiles.find((p) => p.userId === params.id);
+    const user = users.find((u) => u.id === params.id);
+    if (!profile || !user) return notFound();
+    const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a reason.', [{ field: 'reason', message: 'Tell the owner what to fix.' }]);
+    }
+    profile.approvalStatus = 'REJECTED';
+    profile.rejectionReason = reason.trim();
+    return HttpResponse.json({
+      user,
+      profile,
+      unitCount: units.filter((u) => u.ownerId === user.id).length,
+    });
+  }),
+
+  http.get(url('/admin/farmers'), ({ request }) => {
+    const search = new URL(request.url).searchParams.get('q')?.trim().toLowerCase() ?? '';
+    const list = users
+      .filter((u) => u.role === 'FARMER')
+      .filter((u) => !search || u.fullName.toLowerCase().includes(search) || u.phone.toLowerCase().includes(search))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.post(url('/admin/users/:id/suspend'), async ({ params, request }) => {
+    const user = users.find((u) => u.id === params.id);
+    if (!user) return notFound();
+    const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a reason.', [{ field: 'reason', message: 'Enter why this account is suspended.' }]);
+    }
+    user.suspended = true;
+    const profile = ownerProfiles.find((p) => p.userId === user.id);
+    if (profile) profile.approvalStatus = 'SUSPENDED';
+    return HttpResponse.json(user);
+  }),
+
+  http.get(url('/admin/units'), ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    const type = q.get('type');
+    const status = q.get('status');
+    const ownerId = q.get('ownerId');
+    const search = q.get('q')?.trim().toLowerCase() ?? '';
+    const list = units
+      .filter((u) => !type || u.type === type)
+      .filter((u) => !status || u.status === status)
+      .filter((u) => !ownerId || u.ownerId === ownerId)
+      .filter(
+        (u) =>
+          !search ||
+          u.name.toLowerCase().includes(search) ||
+          u.ownerName.toLowerCase().includes(search) ||
+          (u.stationary?.location.address.toLowerCase().includes(search) ?? false),
+      )
+      .sort((a, b) =>
+        status === 'PENDING_REVIEW' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt),
+      );
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.post(url('/admin/units/:id/approve'), ({ params }) => {
+    const unit = units.find((u) => u.id === params.id);
+    if (!unit) return notFound();
+    const owner = ownerProfiles.find((p) => p.userId === unit.ownerId);
+    if (owner && owner.approvalStatus !== 'APPROVED') {
+      return fail(409, 'CONFLICT', 'Approve this owner first before approving their unit.');
+    }
+    unit.status = 'ACTIVE';
+    delete unit.rejectionReason;
+    return HttpResponse.json(unit);
+  }),
+
+  http.post(url('/admin/units/:id/reject'), async ({ params, request }) => {
+    const unit = units.find((u) => u.id === params.id);
+    if (!unit) return notFound();
+    const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a reason.', [{ field: 'reason', message: 'Tell the owner why this unit was not approved.' }]);
+    }
+    unit.status = 'REJECTED';
+    unit.rejectionReason = reason.trim();
+    return HttpResponse.json(unit);
+  }),
 
   http.get(url('/admin/bookings'), ({ request }) => {
-    const status = new URL(request.url).searchParams.get('status');
-    return HttpResponse.json(paged(request, bookings.filter((b) => !status || b.status === status)));
+    const q = new URL(request.url).searchParams;
+    const status = q.get('status');
+    const type = q.get('type');
+    const from = q.get('from');
+    const to = q.get('to');
+    const search = q.get('q')?.trim().toLowerCase() ?? '';
+    const list = bookings
+      .map(expireIfLate)
+      .filter((b) => !status || b.status === status)
+      .filter((b) => !type || b.type === type)
+      .filter((b) => !from || b.createdAt.slice(0, 10) >= from)
+      .filter((b) => !to || b.createdAt.slice(0, 10) <= to)
+      .filter(
+        (b) =>
+          !search ||
+          b.code.toLowerCase().includes(search) ||
+          b.farmer.fullName.toLowerCase().includes(search) ||
+          b.farmer.phone.toLowerCase().includes(search) ||
+          b.unit.name.toLowerCase().includes(search) ||
+          b.unit.ownerName.toLowerCase().includes(search),
+      )
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.post(url('/admin/bookings/:id/release'), async ({ params, request }) => {
+    const booking = bookings.find((b) => b.id === params.id);
+    if (!booking) return notFound();
+    const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a reason.', [{ field: 'reason', message: 'Explain why this payment is released.' }]);
+    }
+    if (booking.payment.status !== 'HELD') {
+      return fail(409, 'CONFLICT', 'Only held payments can be released.');
+    }
+    return HttpResponse.json(
+      update(booking, {
+        status: 'COMPLETED',
+        payment: { ...booking.payment, status: 'RELEASED' },
+      }),
+    );
+  }),
+
+  http.post(url('/admin/bookings/:id/refund'), async ({ params, request }) => {
+    const booking = bookings.find((b) => b.id === params.id);
+    if (!booking) return notFound();
+    const { reason } = (await request.json().catch(() => ({}))) as { reason?: string };
+    if (!reason?.trim()) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a reason.', [{ field: 'reason', message: 'Explain why this booking is refunded.' }]);
+    }
+    if (booking.payment.status !== 'HELD') {
+      return fail(409, 'CONFLICT', 'Only held payments can be refunded.');
+    }
+    return HttpResponse.json(
+      update(booking, {
+        status: 'CANCELLED',
+        cancelReason: reason.trim(),
+        payment: { ...booking.payment, status: 'REFUNDED' },
+      }),
+    );
+  }),
+
+  http.get(url('/admin/payouts'), ({ request }) => {
+    const statusFilter = new URL(request.url).searchParams.get('status');
+    const rank = { FAILED: 0, PENDING: 1, PAID: 2 } as const;
+    const list: Payout[] = bookings
+      .filter((b) => b.payment.status === 'RELEASED')
+      .map((b) => {
+        const failed = !!payoutFailures[b.id];
+        const paid = !failed && Date.now() - Date.parse(b.updatedAt) > 60 * 60_000;
+        const status: Payout['status'] = failed ? 'FAILED' : paid ? 'PAID' : 'PENDING';
+        return {
+          id: `${b.id.slice(0, -4)}9${b.id.slice(-3)}`,
+          bookingId: b.id,
+          bookingCode: b.code,
+          ownerName: b.unit.ownerName,
+          amount: b.price.ownerPayout!,
+          commission: b.price.commission!,
+          status,
+          ...(paid ? { paidAt: new Date(Date.parse(b.updatedAt) + 60 * 60_000).toISOString() } : {}),
+        };
+      })
+      .filter((p) => !statusFilter || p.status === statusFilter)
+      .sort((a, b) => rank[a.status] - rank[b.status]);
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.get(url('/admin/devices'), ({ request }) => {
+    const sorted = [...devices].sort((a, b) => Number(a.online) - Number(b.online));
+    return HttpResponse.json(paged(request, sorted));
+  }),
+
+  http.post(url('/admin/devices'), async ({ request }) => {
+    const { serial } = (await request.json().catch(() => ({}))) as { serial?: string };
+    const clean = serial?.trim().toUpperCase();
+    if (!clean || clean.length < 3) {
+      return fail(422, 'VALIDATION_FAILED', 'Enter a serial number.', [
+        { field: 'serial', message: 'Enter at least 3 characters, like SG-DEV-005.' },
+      ]);
+    }
+    if (devices.some((d) => d.serial.toUpperCase() === clean)) {
+      return fail(409, 'CONFLICT', 'A device with this serial number is already registered.');
+    }
+    const device: Device = {
+      id: crypto.randomUUID(),
+      serial: clean,
+      online: false,
+    };
+    devices.unshift(device);
+    return HttpResponse.json(
+      {
+        device,
+        mqtt: {
+          username: clean.toLowerCase(),
+          password: `jsg_${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 6)}`,
+          readingsTopic: `sg/devices/${clean}/readings`,
+          statusTopic: `sg/devices/${clean}/status`,
+        },
+      },
+      { status: 201 },
+    );
+  }),
+
+  http.post(url('/admin/devices/:id/link'), async ({ params, request }) => {
+    const device = devices.find((d) => d.id === params.id);
+    if (!device) return notFound();
+    const { unitId } = (await request.json().catch(() => ({}))) as { unitId?: string };
+    const unit = units.find((u) => u.id === unitId);
+    if (!unit) return notFound();
+    if (unit.status !== 'ACTIVE') {
+      return fail(409, 'CONFLICT', 'Only approved live units can be linked to a device.');
+    }
+    if (unit.deviceId && unit.deviceId !== device.id) {
+      return fail(409, 'CONFLICT', `${unit.name} already has a device linked.`);
+    }
+    if (device.unitId && device.unitId !== unit.id) {
+      const prev = units.find((u) => u.id === device.unitId);
+      if (prev) delete prev.deviceId;
+    }
+    device.unitId = unit.id;
+    device.unitName = unit.name;
+    unit.deviceId = device.id;
+    if (device.latestReading) device.latestReading.unitId = unit.id;
+    return HttpResponse.json(device);
+  }),
+
+  http.post(url('/admin/devices/:id/unlink'), ({ params }) => {
+    const device = devices.find((d) => d.id === params.id);
+    if (!device) return notFound();
+    if (device.unitId) {
+      const prev = units.find((u) => u.id === device.unitId);
+      if (prev) delete prev.deviceId;
+    }
+    delete device.unitId;
+    delete device.unitName;
+    return HttpResponse.json(device);
+  }),
+
+  http.get(url('/admin/alerts'), ({ request }) => {
+    const q = new URL(request.url).searchParams;
+    const openParam = q.get('open');
+    const unitId = q.get('unitId');
+    const severityRank = { CRITICAL: 0, WARNING: 1 } as const;
+    const list = alerts
+      .filter((a) => (openParam === 'true' ? !a.resolvedAt : openParam === 'false' ? !!a.resolvedAt : true))
+      .filter((a) => !unitId || a.unitId === unitId)
+      .sort((a, b) => {
+        const s = severityRank[a.severity] - severityRank[b.severity];
+        return s !== 0 ? s : b.createdAt.localeCompare(a.createdAt);
+      });
+    return HttpResponse.json(paged(request, list));
+  }),
+
+  http.post(url('/alerts/:id/acknowledge'), ({ params }) => {
+    const alert = alerts.find((a) => a.id === params.id);
+    if (!alert) return notFound();
+    alert.acknowledgedAt ??= new Date().toISOString();
+    return HttpResponse.json(alert);
+  }),
+
+  http.get(url('/admin/settings'), () => HttpResponse.json(adminSettings)),
+
+  http.patch(url('/admin/settings'), async ({ request }) => {
+    const body = (await request.json().catch(() => ({}))) as Partial<Settings>;
+    if (
+      body.commissionRatePct !== undefined &&
+      (typeof body.commissionRatePct !== 'number' || Number.isNaN(body.commissionRatePct) || body.commissionRatePct < 0 || body.commissionRatePct > 100)
+    ) {
+      return fail(422, 'VALIDATION_FAILED', 'Check the commission rate.', [
+        { field: 'commissionRatePct', message: 'Enter a percentage from 0 to 100.' },
+      ]);
+    }
+    Object.assign(adminSettings, body);
+    return HttpResponse.json(adminSettings);
   }),
 ];

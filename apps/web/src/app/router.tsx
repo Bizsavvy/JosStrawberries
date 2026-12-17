@@ -1,5 +1,4 @@
 import { createBrowserRouter } from 'react-router';
-import { AreaLayout } from './AreaLayout';
 import { RouteError } from './RouteError';
 import { LandingPage } from '../pages/LandingPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
@@ -34,7 +33,15 @@ import { InReviewPage } from '../pages/owner/onboarding/InReviewPage';
 import { SignUpPage } from '../pages/auth/SignUpPage';
 import { VerifyPhonePage } from '../pages/auth/VerifyPhonePage';
 import { LogInPage } from '../pages/auth/LogInPage';
+import { AdminGate } from '../pages/admin/AdminLayout';
 import { AdminHome } from '../pages/admin/AdminHome';
+import { AdminApprovalsPage } from '../pages/admin/AdminApprovalsPage';
+import { AdminBookingsPage } from '../pages/admin/AdminBookingsPage';
+import { AdminMoneyPage } from '../pages/admin/AdminMoneyPage';
+import { AdminDevicesPage } from '../pages/admin/AdminDevicesPage';
+import { AdminAlertsPage } from '../pages/admin/AdminAlertsPage';
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
+import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage';
 
 // One app, four areas. Add each area's screens as children of its route.
 export const router = createBrowserRouter([
@@ -106,8 +113,17 @@ export const router = createBrowserRouter([
       },
       {
         path: '/admin',
-        element: <AreaLayout area="Admin" />,
-        children: [{ index: true, element: <AdminHome /> }],
+        element: <AdminGate />,
+        children: [
+          { index: true, element: <AdminHome /> },
+          { path: 'approvals', element: <AdminApprovalsPage /> },
+          { path: 'bookings', element: <AdminBookingsPage /> },
+          { path: 'money', element: <AdminMoneyPage /> },
+          { path: 'devices', element: <AdminDevicesPage /> },
+          { path: 'alerts', element: <AdminAlertsPage /> },
+          { path: 'users', element: <AdminUsersPage /> },
+          { path: 'settings', element: <AdminSettingsPage /> },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],

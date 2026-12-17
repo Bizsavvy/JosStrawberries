@@ -6,12 +6,15 @@
 //
 // All people and businesses here are made up.
 import type {
+  Alert,
   Booking,
   BookingStatus,
+  Device,
   Location,
   Money,
   OwnerProfile,
   ProduceType,
+  Settings,
   Unit,
   User,
 } from '../lib/types';
@@ -44,12 +47,13 @@ export const users: User[] = [
   { id: id(6), role: 'FARMER', fullName: 'Ibrahim Bello', phone: '+2348030000003', phoneVerified: true, createdAt: CREATED },
   { id: id(7), role: 'FARMER', fullName: 'Ruth Gyang', phone: '+2348030000004', phoneVerified: true, createdAt: CREATED },
   { id: id(8), role: 'FARMER', fullName: 'Sani Lawal', phone: '+2348030000005', phoneVerified: false, createdAt: CREATED },
+  { id: id(9), role: 'OWNER', fullName: 'Danjuma Yusuf', phone: '+2348040000001', phoneVerified: true, createdAt: '2026-12-15T10:15:00Z' },
 ];
 
-const [admin, amina, chinedu, musa, grace, ibrahim, ruth, sani] = users as [
-  User, User, User, User, User, User, User, User,
+const [admin, amina, chinedu, musa, grace, ibrahim, ruth, sani, danjuma] = users as [
+  User, User, User, User, User, User, User, User, User,
 ];
-export const seedUsers = { admin, amina, chinedu, musa, grace, ibrahim, ruth, sani };
+export const seedUsers = { admin, amina, chinedu, musa, grace, ibrahim, ruth, sani, danjuma };
 
 export const ownerProfiles: OwnerProfile[] = [
   {
@@ -66,6 +70,14 @@ export const ownerProfiles: OwnerProfile[] = [
     unitTypes: 'STATIONARY',
     location: places.wuse,
     approvalStatus: 'APPROVED',
+  },
+  {
+    userId: danjuma.id,
+    businessName: 'Bassa Cold Chain',
+    unitTypes: 'BOTH',
+    location: places.bukuru,
+    approvalStatus: 'PENDING_REVIEW',
+    payoutAccount: { bankCode: '011', bankName: 'First Bank of Nigeria', accountNumberLast4: '4321', accountName: 'BASSA COLD CHAIN' },
   },
 ];
 
@@ -148,17 +160,26 @@ export const units: Unit[] = [
   coldRoom(4, chinedu, 'Garki Cold Room', places.garki, 4000, 2200, 'PENDING_REVIEW'),
   reeferVan(5, 'Reefer Van 1', 'PL 123 JOS', 3000),
   reeferVan(6, 'Reefer Van 2', 'PL 456 JOS', 1500),
+  coldRoom(7, danjuma, 'Bassa Cold Store', places.bukuru, 3500, 1900, 'PENDING_REVIEW'),
+  {
+    ...coldRoom(8, chinedu, 'Kuje Cold Store', places.garki, 2500, 2100, 'REJECTED'),
+    rejectionReason: 'Facility photos are too blurry to verify insulation.',
+  },
 ];
 
-const [coldRoomA, coldRoomB, wuseStore, , van1, van2] = units as [Unit, Unit, Unit, Unit, Unit, Unit];
+const [coldRoomA, coldRoomB, wuseStore, garkiRoom, van1, van2, bassaStore] = units as [
+  Unit, Unit, Unit, Unit, Unit, Unit, Unit, Unit,
+];
 
 // Placeholder photos (AI generated until real ones exist, DD-017) and the
 // 3 simulated devices from the seed rules in docs/api-contract.md.
 Object.assign(coldRoomA, { photos: [coldRoomInside, coldRoomOutside], deviceId: id(201) });
 Object.assign(coldRoomB, { photos: [coldRoomOutside, coldRoomInside], deviceId: id(202) });
 Object.assign(wuseStore, { photos: [coldRoomInside] });
+Object.assign(garkiRoom, { photos: [coldRoomOutside] });
 Object.assign(van1, { photos: [vehiclePhoto], deviceId: id(203) });
 Object.assign(van2, { photos: [vehiclePhoto] });
+Object.assign(bassaStore, { photos: [coldRoomInside] });
 
 // ---------------------------------------------------------------- Pricing
 
@@ -338,3 +359,114 @@ export const bookings: Booking[] = [
  * The demo checkout page sets the outcome, as the provider would.
  */
 export const payments = new Map<string, { bookingId: string; callbackUrl: string; outcome: 'PENDING' | 'PAID' | 'FAILED' }>();
+
+// ---------------------------------------------------------------- Devices, alerts & settings
+
+const minsAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+
+export const devices: Device[] = [
+  {
+    id: id(201),
+    serial: 'SG-DEV-001',
+    unitId: coldRoomA.id,
+    unitName: coldRoomA.name,
+    online: true,
+    lastSeenAt: minsAgo(1),
+    latestReading: {
+      deviceId: id(201),
+      unitId: coldRoomA.id,
+      recordedAt: minsAgo(1),
+      temperatureC: 16.4,
+      humidityPct: 88,
+      airQuality: 42,
+      coPpm: 3,
+    },
+  },
+  {
+    id: id(202),
+    serial: 'SG-DEV-002',
+    unitId: coldRoomB.id,
+    unitName: coldRoomB.name,
+    online: false,
+    lastSeenAt: minsAgo(25),
+    latestReading: {
+      deviceId: id(202),
+      unitId: coldRoomB.id,
+      recordedAt: minsAgo(25),
+      temperatureC: 11.4,
+      humidityPct: 89,
+      airQuality: 38,
+      coPpm: 2,
+    },
+  },
+  {
+    id: id(203),
+    serial: 'SG-DEV-003',
+    unitId: van1.id,
+    unitName: van1.name,
+    online: true,
+    lastSeenAt: minsAgo(2),
+    latestReading: {
+      deviceId: id(203),
+      unitId: van1.id,
+      recordedAt: minsAgo(2),
+      temperatureC: 3.1,
+      humidityPct: 95,
+      airQuality: 34,
+      coPpm: 1,
+      gps: { lat: places.farinGada.lat, lng: places.farinGada.lng },
+    },
+  },
+  {
+    id: id(204),
+    serial: 'SG-DEV-004',
+    online: true,
+    lastSeenAt: minsAgo(4),
+  },
+];
+
+export const alerts: Alert[] = [
+  {
+    id: id(401),
+    unitId: coldRoomA.id,
+    unitName: coldRoomA.name,
+    type: 'TEMPERATURE',
+    severity: 'CRITICAL',
+    message: '16.4 °C, safe range 10–13 °C for Tomato.',
+    value: 16.4,
+    createdAt: minsAgo(18),
+  },
+  {
+    id: id(402),
+    unitId: coldRoomB.id,
+    unitName: coldRoomB.name,
+    type: 'DEVICE_OFFLINE',
+    severity: 'WARNING',
+    message: 'No data for 10 minutes.',
+    createdAt: minsAgo(15),
+  },
+  {
+    id: id(403),
+    unitId: van1.id,
+    unitName: van1.name,
+    type: 'HUMIDITY',
+    severity: 'WARNING',
+    message: 'Humidity at 84%. Safe range is 95–100% for Leafy greens.',
+    value: 84,
+    createdAt: '2026-12-14T09:10:00Z',
+    acknowledgedAt: '2026-12-14T09:14:00Z',
+    resolvedAt: '2026-12-14T09:30:00Z',
+  },
+];
+
+/** Extra payout metadata for demo failed payouts (bookingId → failure reason). */
+export const payoutFailures: Record<string, string> = {
+  [id(205)]: 'No payout bank account on file. Call owner to add bank details.',
+};
+
+export const adminSettings: Settings = {
+  commissionRatePct: 10,
+  paymentHoldMinutes: 15,
+  ownerAcceptMinutes: 30,
+  autoConfirmDeliveryHours: 24,
+};
